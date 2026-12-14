@@ -1,0 +1,23 @@
+sawtooth, x = 0       : 0.1591  exact 1/(2 pi) = 0.1592
+sawtooth, generic x   : 0.0796  (uncentred)
+sawtooth, DS centred  : 0.0613  (Dolgopyat-Sarig rho_2)
+digit 1               : 0.1591
+digit 2               : 0.1061
+digit 3               : 0.1061
+digit 4               : 0.0981
+digit 5               : 0.1062
+digit 6               : 0.1061
+digit 7               : 0.1062
+digit 8               : 0.1061
+digit 9               : 0.1592
+centred digit statistic (subtract the average over n <= N, as in Dolgopyat-Sarig):
+digit 1 (centred)      : 0.0796
+digit 2 (centred)      : 0.0796
+digit 3 (centred)      : 0.0795
+digit 4 (centred)      : 0.0796
+digit 5 (centred)      : 0.0796
+digit 6 (centred)      : 0.0796
+digit 7 (centred)      : 0.0796
+digit 8 (centred)      : 0.0795
+digit 9 (centred)      : 0.0795
+check: centred sawtooth A = Theta(u + theta), E|Theta| = 1/(18 sqrt 3): 0.0613

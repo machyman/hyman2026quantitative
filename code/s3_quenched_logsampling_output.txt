@@ -1,0 +1,16 @@
+M = 1e9: ln N uniform on [ln 1e3, ln M]; statistic Delta_N(2)/ln N and Delta_N(4)/ln N
+   log10 2                d=2 median|X| 0.1756 q75/med 1.44 median +0.1756 | d=4 median|X| 0.0364 median -0.0364
+   log10 3                d=2 median|X| 0.0798 q75/med 1.86 median +0.0663 | d=4 median|X| 0.0802 median -0.0304
+   1/phi (bounded type)   d=2 median|X| 0.0441 q75/med 1.69 median -0.0263 | d=4 median|X| 0.0408 median -0.0275
+   random #1              d=2 median|X| 0.2512 q75/med 1.67 median -0.0301 | d=4 median|X| 0.2150 median +0.2150
+   random #2              d=2 median|X| 0.1704 q75/med 1.71 median -0.1623 | d=4 median|X| 0.0574 median +0.0195
+   random #3              d=2 median|X| 0.0898 q75/med 1.71 median -0.0732 | d=4 median|X| 0.0825 median -0.0310
+   random #4              d=2 median|X| 0.0667 q75/med 1.73 median -0.0506 | d=4 median|X| 0.1076 median +0.1065
+M = 1e18: ln N uniform on [ln 1e3, ln M]; statistic Delta_N(2)/ln N and Delta_N(4)/ln N
+   log10 2                d=2 median|X| 0.1077 q75/med 1.69 median +0.0988 | d=4 median|X| 0.0207 median -0.0207
+   log10 3                d=2 median|X| 0.1405 q75/med 1.72 median +0.1395 | d=4 median|X| 0.0658 median -0.0154
+   1/phi (bounded type)   d=2 median|X| 0.0317 q75/med 1.75 median -0.0151 | d=4 median|X| 0.0304 median -0.0189
+   random #1              d=2 median|X| 0.7453 q75/med 2.64 median -0.2445 | d=4 median|X| 1.4194 median +0.2962
+   random #2              d=2 median|X| 0.1177 q75/med 1.76 median -0.0887 | d=4 median|X| 0.0557 median +0.0348
+   random #3              d=2 median|X| 0.2115 q75/med 2.21 median +0.1462 | d=4 median|X| 0.1345 median -0.0479
+   random #4              d=2 median|X| 0.0599 q75/med 1.76 median -0.0108 | d=4 median|X| 0.0761 median +0.0579

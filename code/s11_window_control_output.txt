@@ -1,0 +1,10 @@
+a_(k+1) = 400, d = 2: m0 = 104, max r'D_r' = 2.62, guaranteed |Delta_N| >= 1.52 on the window
+a_(k+1) = 400, d = 3: m0 = 157, max r'D_r' = 2.62, guaranteed |Delta_N| >= 10.16 on the window
+a_(k+1) = 400, d = 7: m0 = 16, max r'D_r' = 2.62, guaranteed |Delta_N| >= -5.07 on the window
+a_(k+1) = 900, d = 2: m0 = 326, max r'D_r' = 2.90, guaranteed |Delta_N| >= 23.77 on the window
+a_(k+1) = 900, d = 3: m0 = 93, max r'D_r' = 2.90, guaranteed |Delta_N| >= -3.38 on the window
+a_(k+1) = 900, d = 7: m0 = 404, max r'D_r' = 2.90, guaranteed |Delta_N| >= 39.55 on the window
+a_(k+1) = 1500, d = 2: m0 = 327, max r'D_r' = 3.09, guaranteed |Delta_N| >= 11.70 on the window
+a_(k+1) = 1500, d = 3: m0 = 461, max r'D_r' = 3.09, guaranteed |Delta_N| >= 29.25 on the window
+a_(k+1) = 1500, d = 7: m0 = 355, max r'D_r' = 3.09, guaranteed |Delta_N| >= 14.88 on the window
+8434 window points checked; worst |identity residual| = 0.0; all bounds hold

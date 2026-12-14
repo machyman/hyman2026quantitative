@@ -1,0 +1,22 @@
+Part 1: rho_d = (6/pi) E|A_d| (midpoint quadrature, two resolutions)
+  digit 1: E|A| = 0.083333 (n=2000), 0.083333 (n=4000);  rho = 0.159155
+  digit 9: E|A| = 0.083333 (n=2000), 0.083333 (n=4000);  rho = 0.159155
+  digit 4: E|A| = 0.051344 (n=2000), 0.051344 (n=4000);  rho = 0.098060
+  digit 2: E|A| = 0.055556 (n=300), 0.055556 (n=600);  rho = 0.106104
+  references: 1/12 = 0.083333 -> 1/(2 pi) = 0.159155;  1/18 = 0.055556 -> 1/(3 pi) = 0.106103
+
+Part 2: LePage model (K = 400 terms per sample)
+  digit 1: median|X_d| = 0.1564
+  digit 2: median|X_d| = 0.1071
+  digit 3: median|X_d| = 0.1051
+  digit 4: median|X_d| = 0.0958
+  digit 5: median|X_d| = 0.1053
+  digit 6: median|X_d| = 0.1065
+  digit 7: median|X_d| = 0.1058
+  digit 8: median|X_d| = 0.1043
+  digit 9: median|X_d| = 0.1566
+  MAD* = (1/9) sum |X_d|: quantiles 25/50/75/90% = 0.0736, 0.1325, 0.2897, 0.7469
+
+Part 3: direct annealed N MAD(N)/ln M (r with a density, N uniform)
+  M = 1e12: quantiles 25/50/75/90% = 0.0800, 0.1313, 0.2659, 0.6338
+  M = 1e18: quantiles 25/50/75/90% = 0.0778, 0.1317, 0.2747, 0.6747

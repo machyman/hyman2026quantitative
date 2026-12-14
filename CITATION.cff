@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article."
+title: "A Zero–One Law for Fixed Intervals under Irrational Rotations, with Applications to Benford's Law"
+type: software
+authors:
+  - family-names: Hyman
+    given-names: James M.
+    affiliation: "Department of Mathematics, Tulane University"
+    orcid: "https://orcid.org/0000-0001-5247-5794"
+repository-code: "https://github.com/machyman/hyman2026quantitative"
+license: MIT
+version: "2.5.5"
+date-released: "2026-12-14"
+keywords:
+  - Benford's law
+  - irrational rotations
+  - discrepancy
+  - continued fractions
+  - metric Diophantine approximation
+preferred-citation:
+  type: article
+  title: "A Zero–One Law for Fixed Intervals under Irrational Rotations, with Applications to Benford's Law"
+  authors:
+    - family-names: Hyman
+      given-names: James M.
+      affiliation: "Department of Mathematics, Tulane University"
+      orcid: "https://orcid.org/0000-0001-5247-5794"
+  year: 2026

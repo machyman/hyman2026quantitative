@@ -1,0 +1,25 @@
+sum phi(p)/p^2, p<=x, minus c0 ln x:
+  x=     1000: sum=4.897040  c0 ln x=4.199412  diff=0.697628
+  x=    10000: sum=6.296627  c0 ln x=5.599216  diff=0.697411
+  x=   100000: sum=7.696421  c0 ln x=6.999019  diff=0.697401
+  x=  1000000: sum=9.096223  c0 ln x=8.398823  diff=0.697400
+  x= 10000000: sum=10.496027  c0 ln x=9.798627  diff=0.697400
+beta=log10 2 I=[0.0,0.1) |I|=0.10  ratio over p in (x/100, x]: x=1e3: 0.07862  x=1e5: 0.10000  x=1e7: 0.10000
+beta=log10 2 I=[0.3,0.8) |I|=0.50  ratio over p in (x/100, x]: x=1e3: 0.50832  x=1e5: 0.50001  x=1e7: 0.50000
+beta=log10 2 I=[0.95,1.0) |I|=0.05  ratio over p in (x/100, x]: x=1e3: 0.04296  x=1e5: 0.05021  x=1e7: 0.05000
+   beta=log10 2 h=1: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.8838 0.8846 0.8847  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 2 h=2: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.8410 0.8423 0.8423  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 2 h=3: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 1.1253 1.1252 1.1252  (bounded; ln x = 6.9, 11.5, 16.1)
+beta=log10 3 I=[0.0,0.1) |I|=0.10  ratio over p in (x/100, x]: x=1e3: 0.09773  x=1e5: 0.10023  x=1e7: 0.10000
+beta=log10 3 I=[0.3,0.8) |I|=0.50  ratio over p in (x/100, x]: x=1e3: 0.46548  x=1e5: 0.49991  x=1e7: 0.50000
+beta=log10 3 I=[0.95,1.0) |I|=0.05  ratio over p in (x/100, x]: x=1e3: 0.05181  x=1e5: 0.04976  x=1e7: 0.05000
+   beta=log10 3 h=1: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.9502 0.9517 0.9517  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 3 h=2: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 1.4572 1.4585 1.4585  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 3 h=3: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.8083 0.8081 0.8080  (bounded; ln x = 6.9, 11.5, 16.1)
+beta=log10 7 I=[0.0,0.1) |I|=0.10  ratio over p in (x/100, x]: x=1e3: 0.09353  x=1e5: 0.09958  x=1e7: 0.09978
+beta=log10 7 I=[0.3,0.8) |I|=0.50  ratio over p in (x/100, x]: x=1e3: 0.47477  x=1e5: 0.50041  x=1e7: 0.50010
+beta=log10 7 I=[0.95,1.0) |I|=0.05  ratio over p in (x/100, x]: x=1e3: 0.06594  x=1e5: 0.04970  x=1e7: 0.04992
+   beta=log10 7 h=1: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.9483 0.9485 0.9485  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 7 h=2: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.8984 0.8977 0.8977  (bounded; ln x = 6.9, 11.5, 16.1)
+   beta=log10 7 h=3: |sum_(p<=x) phi(p) e(h p beta)/p^2| at x=1e3,1e5,1e7: 0.8811 0.8798 0.8799  (bounded; ln x = 6.9, 11.5, 16.1)
+grid mean #resonant (N=60, threshold 1/5, grid 200000): 0.875280   exact formula sum 2 phi(q) thr/q^2 = 0.875406

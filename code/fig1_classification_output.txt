@@ -1,0 +1,9 @@
+Computing exact 50-digit star-discrepancy curves...
+  validation: max relative diff (hp vs float64) = 8.85e-06
+  bounded-type 1/phi : 1.418e-02 -> 3.248e-06, slope -0.908
+  generic #1 a=0.964634: 7.415e-02 -> 9.577e-06, slope -1.003
+  generic #2 a=0.754194: 3.900e-02 -> 6.526e-06, slope -0.956
+  generic #3 a=0.947575: 3.787e-02 -> 6.742e-06, slope -0.929
+  exceptional log10 7: 2.784e-02 -> 1.164e-03, slope -0.229
+  peel-off gap at N=1e6: 358x
+Saved fig_classification.{pdf,png}

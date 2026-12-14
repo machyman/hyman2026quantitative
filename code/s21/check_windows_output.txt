@@ -1,0 +1,7 @@
+k=7 q_k=89 a_k+1=400000 S_k=11 mu=0.0724 min clearance=0.0417 m0=28966 X=2577974 eta=0.5
+  N checked: 1288988 x 9 digits; failures of (2) or (3): 0
+  min_N min_d |Delta_N(d)| = 603.24; predicted floor eta*m0*cmin - (k+S_k) = 586.42
+k=6 q_k=51 a_k+1=300000 S_k=10 mu=0.0576 min clearance=0.0193 m0=17276 X=881076 eta=0.25
+  N checked: 660808 x 9 digits; failures of (2) or (3): 0
+  min_N min_d |Delta_N(d)| = 83.33; predicted floor eta*m0*cmin - (k+S_k) = 67.54
+TOTAL failures: 0

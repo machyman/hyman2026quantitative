@@ -1,0 +1,12 @@
+FAIL E|G(v)| = 1/24: computed 0.045832, paper 0.041667, tol 0.0003
+FAIL E|G(v)-G(v')| = 1/18: computed 0.061091, paper 0.055556, tol 0.0003
+FAIL E|G(v)-G(0)| = 1/12: computed 0.091665, paper 0.083333, tol 0.0003
+FAIL E|A_4| = 0.0513442: computed 0.056488, paper 0.051344, tol 0.0003
+FAIL rho_4 = (6/pi) E|A_4| = 0.0980600: computed 0.107883, paper 0.098060, tol 0.0006
+ok   1/(2pi) = (6/pi) Theta(0): computed 0.159155, paper 0.159155, tol 1e-12
+relative deviation obs/conj - 1, digits 1..9: -2.7% +4.0% +2.9% +1.9% +2.0% +2.7% +2.3% +1.3% -7.3%
+max |dev| = 7.3% (digit 9); digits within 3%: 7 of 9
+relative s.e. of the sample median, n = 40,000: 0.79%
+Q3/median of |X|: Cauchy 2.4142 (paper 2.41); Gaussian 1.7055 (paper 1.70)
+FAIL Gaussian ratio: paper 1.70, two-decimal rounding gives 1.71
+FAULTS: ['E|G(v)| = 1/24', "E|G(v)-G(v')| = 1/18", 'E|G(v)-G(0)| = 1/12', 'E|A_4| = 0.0513442', 'rho_4 = (6/pi) E|A_4| = 0.0980600', 'Gaussian quartile ratio rounds to 1.71, paper 1.70']

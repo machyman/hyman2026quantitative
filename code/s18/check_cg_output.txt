@@ -1,0 +1,5 @@
+CG-4 identity: N checked 1724530 failures 0
+CG-19: S_2/(ln 2)^2 = 9.529339742636076  last N with ratio > 1.5: 5122
+CG-12: log10 D*_N(phi) at N=31622: -4.06724
+CG-12: log10 D*_N(sqrt2) at N=31622: -4.06359
+CG-12: log10 D*_N(sqrt3) at N=31622: -4.04778

@@ -1,0 +1,22 @@
+samples=20000  resonances=242281  mean count=12.1141 (Poisson prediction 12/(pi^2 delta)=12.1585)  var=8.3380
+mean u=0.5011 (0.5)  mean xi=0.0059 (0)  mean |xi|=4.9960 (5.0)  frac xi>0=0.5003
+marks log10 2: chi2(19 dof)=62.9  |mean e(h v)| h=1..4: 0.0004 0.0024 0.0013 0.0027   (noise scale 1/sqrt(n)=0.0020)
+marks log10 3: chi2(19 dof)=42.0  |mean e(h v)| h=1..4: 0.0004 0.0046 0.0017 0.0025   (noise scale 1/sqrt(n)=0.0020)
+marks log10 7: chi2(19 dof)=30.1  |mean e(h v)| h=1..4: 0.0011 0.0009 0.0012 0.0008   (noise scale 1/sqrt(n)=0.0020)
+  joint character h=(1, 1, 0): |mean|=0.0014
+  joint character h=(1, -1, 0): |mean|=0.0057
+  joint character h=(1, 0, 1): |mean|=0.0025
+  joint character h=(0, 1, -1): |mean|=0.0016
+  joint character h=(1, 1, 1): |mean|=0.0026
+  joint character h=(2, -1, 1): |mean|=0.0043
+  joint character h=(1, 2, -3): |mean|=0.0018
+  marks(log10 2) restricted to xi>0: n=121211  |mean e(v)|=0.0026  frac v<0.3=0.2983 (0.3)
+  marks(log10 2) restricted to |xi|<2.5: n=60621  |mean e(v)|=0.0065  frac v<0.3=0.2957 (0.3)
+  marks(log10 2) restricted to u<0.5: n=120881  |mean e(v)|=0.0018  frac v<0.3=0.2991 (0.3)
+  pair factorial moment, twist (h1,h2)=(1,1): |mean|=0.137  s.e.=0.119   (untwisted value ~ lambda^2 = 147.8)
+  pair factorial moment, twist (h1,h2)=(1,-1): |mean|=0.099  s.e.=0.084   (untwisted value ~ lambda^2 = 147.8)
+  pair factorial moment, twist (h1,h2)=(1,2): |mean|=0.075  s.e.=0.085   (untwisted value ~ lambda^2 = 147.8)
+  pair factorial moment, twist (h1,h2)=(2,-1): |mean|=0.106  s.e.=0.084   (untwisted value ~ lambda^2 = 147.8)
+  pair factorial moment, twist (h1,h2)=(0,1): |mean|=0.023  s.e.=0.298   (untwisted value ~ lambda^2 = 147.8)
+  pair factorial moment with arcs I1=[0,0.3), I2=[0.5,0.9): 17.125 +- 0.078  prediction lambda^2 |I1||I2| = 17.740
+  untwisted pair factorial moment: 142.974 +- 0.489  prediction lambda^2 = 147.830

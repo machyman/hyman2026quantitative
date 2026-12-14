@@ -1,0 +1,32 @@
+NORMAL RUN
+[A] agree    log10 2: max of a_1..a_100 and its index: computed (42, 22); stated (42, 22)
+[A] agree    log10 3: max of a_1..a_100 and its index: computed (89, 50); stated (89, 50)
+[A] agree    log10 5: max of a_1..a_100 and its index: computed (42, 23); stated (42, 23)
+[A] agree    log10 89: max of a_1..a_100 and its index: computed (81, 40); stated (81, 40)
+[A] agree    log10 6: max of a_1..a_100 and its index: computed (278, 8); stated (278, 8)
+[A] agree    log10 7: max of a_1..a_100 and its index: computed (4813, 7); stated (4813, 7)
+[A] agree    log10 49: max of a_1..a_100 and its index: computed (9628, 9); stated (9628, 9)
+[A] agree    log10 pi: max of a_1..a_100 and its index: computed (141, 66); stated (141, 66)
+[A] agree    log10 e: max of a_1..a_100 and its index: computed (716, 31); stated (716, 31)
+[A] agree    log10 phi: max of a_1..a_100 and its index: computed (106, 36); stated (106, 36)
+[A] agree    log10 7: a_62: computed 1084; stated 1084
+[A] agree    bases with a_{k+1} >= 1000 at q_k <= 1e9: computed [7, 49, 70]; stated [7, 49, 70]
+[A] agree    other bases with a_{k+1} >= 1000, all at q_k > 1e11 (smallest such q_k): computed {37: '1.29e+33', 47: '2.51e+31', 48: '6.33e+50', 91: '2.28e+17', 97: '3.56e+11'}; stated [37, 47, 48, 91, 97]
+[B] agree    base 7: MAD(510): computed 5.9848e-04; stated 5.985e-4
+[B] agree    base 7: min MAD on [100, 1227534] and argmin: computed ('2.9185e-04', 1487); stated ('2.918e-4', 1487)
+[B] agree    base 7: MAD(q_7): computed 1.64e-07; stated 1.6e-7
+[B] agree    base 2: sup N MAD/(log10 N)^2 on [100, 1e6] (argmax): computed (0.3007, 146); stated <= 0.31
+[B] agree    Fibonacci: sup N MAD/ln N on [100, 1e6] (argmax): computed (0.2301, 256); stated (0.2301, 256)
+[B] agree    Q_N for base 2 at N = 1e3..1e6: computed (0.159, 0.005, 0.002, 0.0); stated (0.159, 0.005, 0.002, 0.0)
+[B] agree    Q_N for base phi at N = 1e3..1e6: computed (0.018, 0.027, 0.001, 0.001); stated (0.018, 0.027, 0.001, 0.001)
+[B] agree    Q_N for base e at N = 1e3..1e6: computed (0.061, 0.01, 0.001, 0.0); stated (0.061, 0.01, 0.001, 0.0)
+[B] agree    Q_N for base pi at N = 1e3..1e6: computed (2.901, 0.005, 0.008, 0.007); stated (2.901, 0.005, 0.008, 0.007)
+[B] agree    Q_N for base 7 at N = 1e3..1e6: computed (0.083, 0.438, 4.338, 46.443); stated (0.083, 0.438, 4.338, 46.44)
+[C] agree    control E|G(v)| (Monte Carlo, n = 2e7): computed 0.041655 +/- 0.000007; stated 0.041667
+[C] agree    control E|G(v)-G(v')| (Monte Carlo, n = 2e7): computed 0.055545 +/- 0.000011; stated 0.055556
+[C] agree    control E|G(v)-G(0)| (Monte Carlo, n = 2e7): computed 0.083335 +/- 0.000014; stated 0.083333
+[C] agree    E|A_4| (Monte Carlo): computed 0.051341 +/- 0.000011; stated 0.0513442356
+[C] agree    E|A_4| (midpoint grid 4000^2): computed 0.0513442; stated 0.0513442356
+[C] agree    rho_4 = (6/pi) E|A_4|: computed 0.0980603; stated 0.09806
+
+29 of 29 comparisons agree

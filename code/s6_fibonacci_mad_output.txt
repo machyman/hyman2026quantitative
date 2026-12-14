@@ -1,0 +1,8 @@
+smallest distance to a digit boundary (n > 300): 2.852328337329845e-07
+sup N*MAD/ln N on [100, 1e6]:      0.2301 at N = 256
+sup N*MAD/(log10 N)^2 on [100,1e6]: 0.2434 at N = 148
+MAD(100) = 6.3636e-03
+MAD(1000) = 8.1988e-04
+MAD(10000) = 9.2065e-05
+MAD(100000) = 6.8215e-06
+MAD(1000000) = 7.8566e-07

@@ -1,0 +1,96 @@
+G=9 N=8103 Lambda=2
+p1=  29 m1=  12 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=    3957 S0=1.312225e-04 main=1.508026e-04 S0/main=0.8702 |S0-main|=1.958e-05 bound=1.260e-03 ok=True
+      h=1: |S(h)|/S0=0.0513  |S(h)|=6.732e-06 bound=6.412e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0215  |S(h)|=2.822e-06 bound=6.412e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0632  |S(h)|=8.292e-06 bound=6.172e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  29 m1=  12 sg=-1 tau=-1 Y=0.0-2.0 X=1.0-2.0 pairs=    5272 S0=7.847018e-05 main=1.005350e-04 S0/main=0.7805 |S0-main|=2.206e-05 bound=6.302e-04 ok=True
+      h=1: |S(h)|/S0=0.0882  |S(h)|=6.918e-06 bound=3.206e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0227  |S(h)|=1.778e-06 bound=3.206e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0698  |S(h)|=5.480e-06 bound=3.086e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  31 m1=   7 sg=+1 tau=-1 Y=1.0-1.5 X=0.0-1.0 pairs=    1156 S0=1.828418e-05 main=2.173488e-05 S0/main=0.8412 |S0-main|=3.451e-06 bound=5.515e-04 ok=True
+      h=1: |S(h)|/S0=0.0186  |S(h)|=3.399e-07 bound=3.627e-04 (D=2, theta=0.3319) ok=True  ||h p1 beta||=0.3319
+      h=2: |S(h)|/S0=0.0784  |S(h)|=1.434e-06 bound=3.631e-04 (D=2, theta=0.3277) ok=True  ||h p1 beta||=0.3361
+      h=3: |S(h)|/S0=0.3224  |S(h)|=5.894e-06 bound=2.806e-03 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+p1=  93 m1=  40 sg=-1 tau=+1 Y=0.0-1.0 X=0.0-2.0 pairs=     253 S0=4.100225e-06 main=7.753280e-06 S0/main=0.5288 |S0-main|=3.653e-06 bound=1.225e-04 ok=True
+      h=1: |S(h)|/S0=0.7519  |S(h)|=3.083e-06 bound=6.234e-04 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+      h=2: |S(h)|/S0=0.5010  |S(h)|=2.054e-06 bound=3.226e-04 (D=117, theta=0.0084) ok=True  ||h p1 beta||=0.0084
+      h=3: |S(h)|/S0=0.3820  |S(h)|=1.566e-06 bound=2.226e-04 (D=78, theta=0.0126) ok=True  ||h p1 beta||=0.0126
+p1= 196 m1=  75 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=      93 S0=1.755646e-06 main=2.181416e-06 S0/main=0.8048 |S0-main|=4.258e-07 bound=2.759e-05 ok=True
+      h=1: |S(h)|/S0=0.4780  |S(h)|=8.392e-07 bound=3.087e-04 (D=299, theta=0.0019) ok=True  ||h p1 beta||=0.0019
+      h=2: |S(h)|/S0=0.5466  |S(h)|=9.597e-07 bound=1.567e-04 (D=265, theta=0.0038) ok=True  ||h p1 beta||=0.0038
+      h=3: |S(h)|/S0=0.5421  |S(h)|=9.518e-07 bound=1.060e-04 (D=176, theta=0.0056) ok=True  ||h p1 beta||=0.0056
+p1= 485 m1= 222 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=      19 S0=1.813313e-07 main=2.695342e-07 S0/main=0.6728 |S0-main|=8.820e-08 bound=4.506e-06 ok=True
+      h=1: |S(h)|/S0=0.7623  |S(h)|=1.382e-07 bound=2.071e-04 (D=299, theta=0.0005) ok=True  ||h p1 beta||=0.0005
+      h=2: |S(h)|/S0=0.7094  |S(h)|=1.286e-07 bound=1.040e-04 (D=299, theta=0.0009) ok=True  ||h p1 beta||=0.0009
+      h=3: |S(h)|/S0=0.7837  |S(h)|=1.421e-07 bound=6.955e-05 (D=299, theta=0.0014) ok=True  ||h p1 beta||=0.0014
+G=11 N=59874 Lambda=2
+p1=  29 m1=  12 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=  176684 S0=1.188768e-04 main=1.367949e-04 S0/main=0.8690 |S0-main|=1.792e-05 bound=8.431e-04 ok=True
+      h=1: |S(h)|/S0=0.0254  |S(h)|=3.025e-06 bound=3.798e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0410  |S(h)|=4.875e-06 bound=3.798e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0434  |S(h)|=5.160e-06 bound=4.095e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  29 m1=  12 sg=-1 tau=-1 Y=0.0-2.0 X=1.0-2.0 pairs=  235576 S0=7.375888e-05 main=9.119658e-05 S0/main=0.8088 |S0-main|=1.744e-05 bound=4.215e-04 ok=True
+      h=1: |S(h)|/S0=0.0277  |S(h)|=2.040e-06 bound=1.899e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0512  |S(h)|=3.780e-06 bound=1.899e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0359  |S(h)|=2.650e-06 bound=2.048e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  31 m1=   7 sg=+1 tau=-1 Y=1.0-1.5 X=0.0-1.0 pairs=   51537 S0=1.725278e-05 main=1.977788e-05 S0/main=0.8723 |S0-main|=2.525e-06 bound=3.689e-04 ok=True
+      h=1: |S(h)|/S0=0.0698  |S(h)|=1.204e-06 bound=2.612e-04 (D=2, theta=0.3319) ok=True  ||h p1 beta||=0.3319
+      h=2: |S(h)|/S0=0.0860  |S(h)|=1.483e-06 bound=2.614e-04 (D=2, theta=0.3277) ok=True  ||h p1 beta||=0.3361
+      h=3: |S(h)|/S0=0.2534  |S(h)|=4.372e-06 bound=1.537e-03 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+p1=  93 m1=  40 sg=-1 tau=+1 Y=0.0-1.0 X=0.0-2.0 pairs=   11448 S0=4.858054e-06 main=7.513806e-06 S0/main=0.6466 |S0-main|=2.656e-06 bound=8.198e-05 ok=True
+      h=1: |S(h)|/S0=0.4132  |S(h)|=2.007e-06 bound=3.416e-04 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+      h=2: |S(h)|/S0=0.2799  |S(h)|=1.360e-06 bound=1.769e-04 (D=117, theta=0.0084) ok=True  ||h p1 beta||=0.0084
+      h=3: |S(h)|/S0=0.2160  |S(h)|=1.049e-06 bound=1.222e-04 (D=78, theta=0.0126) ok=True  ||h p1 beta||=0.0126
+p1= 196 m1=  75 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=    3875 S0=1.766909e-06 main=2.244990e-06 S0/main=0.7870 |S0-main|=4.781e-07 bound=1.846e-05 ok=True
+      h=1: |S(h)|/S0=0.2613  |S(h)|=4.617e-07 bound=1.691e-04 (D=299, theta=0.0019) ok=True  ||h p1 beta||=0.0019
+      h=2: |S(h)|/S0=0.2974  |S(h)|=5.255e-07 bound=8.584e-05 (D=265, theta=0.0038) ok=True  ||h p1 beta||=0.0038
+      h=3: |S(h)|/S0=0.3005  |S(h)|=5.310e-07 bound=5.812e-05 (D=176, theta=0.0056) ok=True  ||h p1 beta||=0.0056
+p1= 485 m1= 222 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=     636 S0=2.334970e-07 main=3.085865e-07 S0/main=0.7567 |S0-main|=7.509e-08 bound=3.014e-06 ok=True
+      h=1: |S(h)|/S0=0.3571  |S(h)|=8.339e-08 bound=1.135e-04 (D=299, theta=0.0005) ok=True  ||h p1 beta||=0.0005
+      h=2: |S(h)|/S0=0.4536  |S(h)|=1.059e-07 bound=5.694e-05 (D=299, theta=0.0009) ok=True  ||h p1 beta||=0.0009
+      h=3: |S(h)|/S0=0.3559  |S(h)|=8.309e-08 bound=3.810e-05 (D=299, theta=0.0014) ok=True  ||h p1 beta||=0.0014
+G=13 N=442413 Lambda=2
+p1=  29 m1=  12 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs= 8162626 S0=1.080421e-04 main=1.236056e-04 S0/main=0.8741 |S0-main|=1.556e-05 bound=6.065e-04 ok=True
+      h=1: |S(h)|/S0=0.0324  |S(h)|=3.505e-06 bound=2.509e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0236  |S(h)|=2.548e-06 bound=2.509e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0472  |S(h)|=5.095e-06 bound=2.853e-04 (D=15, theta=0.0520) ok=True  ||h p1 beta||=0.1896
+p1=  29 m1=  12 sg=-1 tau=-1 Y=0.0-2.0 X=1.0-2.0 pairs=10883509 S0=6.835789e-05 main=8.240376e-05 S0/main=0.8295 |S0-main|=1.405e-05 bound=3.032e-04 ok=True
+      h=1: |S(h)|/S0=0.0215  |S(h)|=1.467e-06 bound=1.254e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0237  |S(h)|=1.617e-06 bound=1.254e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0289  |S(h)|=1.975e-06 bound=1.427e-04 (D=15, theta=0.0520) ok=True  ||h p1 beta||=0.1896
+p1=  31 m1=   7 sg=+1 tau=-1 Y=1.0-1.5 X=0.0-1.0 pairs= 2381115 S0=1.567078e-05 main=1.790368e-05 S0/main=0.8753 |S0-main|=2.233e-06 bound=2.654e-04 ok=True
+      h=1: |S(h)|/S0=0.0344  |S(h)|=5.397e-07 bound=2.037e-04 (D=2, theta=0.3319) ok=True  ||h p1 beta||=0.3319
+      h=2: |S(h)|/S0=0.0341  |S(h)|=5.342e-07 bound=2.039e-04 (D=2, theta=0.3277) ok=True  ||h p1 beta||=0.3361
+      h=3: |S(h)|/S0=0.2018  |S(h)|=3.162e-06 bound=9.316e-04 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+p1=  93 m1=  40 sg=-1 tau=+1 Y=0.0-1.0 X=0.0-2.0 pairs=  529127 S0=5.015103e-06 main=7.043346e-06 S0/main=0.7120 |S0-main|=2.028e-06 bound=5.897e-05 ok=True
+      h=1: |S(h)|/S0=0.2864  |S(h)|=1.436e-06 bound=2.070e-04 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+      h=2: |S(h)|/S0=0.1919  |S(h)|=9.625e-07 bound=1.073e-04 (D=117, theta=0.0084) ok=True  ||h p1 beta||=0.0084
+      h=3: |S(h)|/S0=0.1452  |S(h)|=7.282e-07 bound=7.432e-05 (D=78, theta=0.0126) ok=True  ||h p1 beta||=0.0126
+p1= 196 m1=  75 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=  178697 S0=1.828297e-06 main=2.169188e-06 S0/main=0.8428 |S0-main|=3.409e-07 bound=1.328e-05 ok=True
+      h=1: |S(h)|/S0=0.2081  |S(h)|=3.804e-07 bound=1.025e-04 (D=299, theta=0.0019) ok=True  ||h p1 beta||=0.0019
+      h=2: |S(h)|/S0=0.2357  |S(h)|=4.309e-07 bound=5.202e-05 (D=265, theta=0.0038) ok=True  ||h p1 beta||=0.0038
+      h=3: |S(h)|/S0=0.2289  |S(h)|=4.185e-07 bound=3.524e-05 (D=176, theta=0.0056) ok=True  ||h p1 beta||=0.0056
+G=12 N=162754 Lambda=2
+p1=  29 m1=  12 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs= 1196753 S0=1.122664e-04 main=1.300053e-04 S0/main=0.8636 |S0-main|=1.774e-05 bound=7.098e-04 ok=True
+      h=1: |S(h)|/S0=0.0267  |S(h)|=3.001e-06 bound=3.052e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0325  |S(h)|=3.651e-06 bound=3.052e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0494  |S(h)|=5.545e-06 bound=3.471e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  29 m1=  12 sg=-1 tau=-1 Y=0.0-2.0 X=1.0-2.0 pairs= 1595662 S0=7.008363e-05 main=8.667021e-05 S0/main=0.8086 |S0-main|=1.659e-05 bound=3.549e-04 ok=True
+      h=1: |S(h)|/S0=0.0262  |S(h)|=1.836e-06 bound=1.526e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.2701
+      h=2: |S(h)|/S0=0.0186  |S(h)|=1.301e-06 bound=1.526e-04 (D=10, theta=0.0805) ok=True  ||h p1 beta||=0.4597
+      h=3: |S(h)|/S0=0.0335  |S(h)|=2.345e-06 bound=1.735e-04 (D=4, theta=0.1896) ok=True  ||h p1 beta||=0.1896
+p1=  31 m1=   7 sg=+1 tau=-1 Y=1.0-1.5 X=0.0-1.0 pairs=  349104 S0=1.626951e-05 main=1.881544e-05 S0/main=0.8647 |S0-main|=2.546e-06 bound=3.106e-04 ok=True
+      h=1: |S(h)|/S0=0.0918  |S(h)|=1.493e-06 bound=2.289e-04 (D=2, theta=0.3319) ok=True  ||h p1 beta||=0.3319
+      h=2: |S(h)|/S0=0.0689  |S(h)|=1.120e-06 bound=2.291e-04 (D=2, theta=0.3277) ok=True  ||h p1 beta||=0.3361
+      h=3: |S(h)|/S0=0.2114  |S(h)|=3.439e-06 bound=1.184e-03 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+p1=  93 m1=  40 sg=-1 tau=+1 Y=0.0-1.0 X=0.0-2.0 pairs=   77579 S0=4.981193e-06 main=7.289917e-06 S0/main=0.6833 |S0-main|=2.309e-06 bound=6.901e-05 ok=True
+      h=1: |S(h)|/S0=0.3385  |S(h)|=1.686e-06 bound=2.632e-04 (D=236, theta=0.0042) ok=True  ||h p1 beta||=0.0042
+      h=2: |S(h)|/S0=0.2280  |S(h)|=1.136e-06 bound=1.364e-04 (D=117, theta=0.0084) ok=True  ||h p1 beta||=0.0084
+      h=3: |S(h)|/S0=0.1741  |S(h)|=8.673e-07 bound=9.432e-05 (D=78, theta=0.0126) ok=True  ||h p1 beta||=0.0126
+p1= 196 m1=  75 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=   26200 S0=1.827800e-06 main=2.216099e-06 S0/main=0.8248 |S0-main|=3.883e-07 bound=1.554e-05 ok=True
+      h=1: |S(h)|/S0=0.2510  |S(h)|=4.587e-07 bound=1.303e-04 (D=299, theta=0.0019) ok=True  ||h p1 beta||=0.0019
+      h=2: |S(h)|/S0=0.2723  |S(h)|=4.976e-07 bound=6.613e-05 (D=265, theta=0.0038) ok=True  ||h p1 beta||=0.0038
+      h=3: |S(h)|/S0=0.2659  |S(h)|=4.860e-07 bound=4.478e-05 (D=176, theta=0.0056) ok=True  ||h p1 beta||=0.0056
+p1= 485 m1= 222 sg=+1 tau=+1 Y=0.5-2.0 X=0.0-2.0 pairs=    4283 S0=2.512359e-07 main=3.131411e-07 S0/main=0.8023 |S0-main|=6.191e-08 bound=2.538e-06 ok=True
+      h=1: |S(h)|/S0=0.3250  |S(h)|=8.165e-08 bound=8.739e-05 (D=299, theta=0.0005) ok=True  ||h p1 beta||=0.0005
+      h=2: |S(h)|/S0=0.3722  |S(h)|=9.350e-08 bound=4.386e-05 (D=299, theta=0.0009) ok=True  ||h p1 beta||=0.0009
+      h=3: |S(h)|/S0=0.3246  |S(h)|=8.155e-08 bound=2.935e-05 (D=299, theta=0.0014) ok=True  ||h p1 beta||=0.0014

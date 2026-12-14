@@ -1,0 +1,10 @@
+q_k = 67, ||q_k beta|| = 0.1690, tau = 2.5, A = 9, N = 67: MAD = 7.527e-03 >= bound 2.803e-04: False; log(1/MAD)/log N = 1.163 (kappa = 0.667)
+q_k = 67, ||q_k beta|| = 0.1690, tau = 3.0, A = 67, N = 737: MAD = 6.924e-03 >= bound 2.803e-04: False; log(1/MAD)/log N = 0.753 (kappa = 0.500)
+q_k = 67, ||q_k beta|| = 0.1690, tau = 3.5, A = 549, N = 6164: MAD = 6.914e-03 >= bound 2.803e-04: False; log(1/MAD)/log N = 0.570 (kappa = 0.400)
+q_k = 89, ||q_k beta|| = 0.2083, tau = 2.5, A = 10, N = 178: MAD = 2.379e-03 >= bound 2.601e-04: False; log(1/MAD)/log N = 1.166 (kappa = 0.667)
+q_k = 89, ||q_k beta|| = 0.2083, tau = 3.0, A = 89, N = 1602: MAD = 2.379e-03 >= bound 2.601e-04: False; log(1/MAD)/log N = 0.819 (kappa = 0.500)
+q_k = 89, ||q_k beta|| = 0.2083, tau = 3.5, A = 840, N = 15575: MAD = 2.379e-03 >= bound 2.601e-04: False; log(1/MAD)/log N = 0.626 (kappa = 0.400)
+q_k = 87, ||q_k beta|| = 0.1896, tau = 2.5, A = 10, N = 87: MAD = 4.540e-03 >= bound 2.422e-04: False; log(1/MAD)/log N = 1.208 (kappa = 0.667)
+q_k = 87, ||q_k beta|| = 0.1896, tau = 3.0, A = 87, N = 1392: MAD = 3.136e-03 >= bound 2.422e-04: False; log(1/MAD)/log N = 0.796 (kappa = 0.500)
+q_k = 87, ||q_k beta|| = 0.1896, tau = 3.5, A = 812, N = 13398: MAD = 3.136e-03 >= bound 2.422e-04: False; log(1/MAD)/log N = 0.607 (kappa = 0.400)
+9 cases checked; VIOLATION reported

@@ -1,0 +1,2 @@
+q_k=89 q_k+1=5372 mu=0.2083 m0=12 X=1068 Delta_X=-9.500
+wrote fig_trapping.pdf

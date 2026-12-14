@@ -1,0 +1,4 @@
+beta = 0: median |C_N|/ln N = 1.0849; upper quartile / median = 2.53
+beta = log10 2: median |C_N|/ln N = 0.4964; upper quartile / median = 2.22
+beta = log10 3: median |C_N|/ln N = 0.4984; upper quartile / median = 2.22
+predictions: beta = 0 -> 1 (BFH Thm 1); beta irrational -> 2/(3 sqrt 3) = 0.3849 ; Cauchy UQ/median = 2.41

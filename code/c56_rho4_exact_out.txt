@@ -1,0 +1,6 @@
+plant = False
+E|A_1| = 1/12  (must be 1/12)
+E|A_4| = 2*log(2)/27 = 0.0513442355970330
+E|A_4| - 2 ln(2)/27 = 0
+rho_4 = (6/pi) E|A_4| = 4*log(2)/(9*pi) = 0.0980602667345
+RHO4 EXACT CHECK: PASS

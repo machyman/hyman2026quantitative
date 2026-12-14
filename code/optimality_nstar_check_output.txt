@@ -1,0 +1,44 @@
+== golden ratio: alpha = 0.20898764025, partial quotients a_1..a_15 = [4, 1, 3, 1, 1, 1, 6, 4, 2, 1, 10, 1, 4, 46, 3]
+   digits certified: True (min boundary gap 6.26e-08)
+   K= 1 N*=       4 MAD=9.112e-02  MAD*N/log N=0.2629
+   K= 2 N*=       6 MAD=8.188e-02  MAD*N/log N=0.2742
+   K= 3 N*=      23 MAD=8.133e-03  MAD*N/log N=0.0597
+   K= 4 N*=      30 MAD=1.720e-02  MAD*N/log N=0.1517
+   K= 5 N*=      66 MAD=6.170e-03  MAD*N/log N=0.0972
+   K= 6 N*=      97 MAD=5.714e-03  MAD*N/log N=0.1212
+   K= 7 N*=     511 MAD=7.867e-04  MAD*N/log N=0.0645
+   K= 8 N*=    1944 MAD=3.214e-04  MAD*N/log N=0.0825
+   K= 9 N*=    4650 MAD=7.861e-05  MAD*N/log N=0.0433
+   K=10 N*=    7930 MAD=8.736e-05  MAD*N/log N=0.0772
+   K=11 N*=   68649 MAD=8.273e-06  MAD*N/log N=0.0510
+   K=12 N*=   77915 MAD=1.325e-05  MAD*N/log N=0.0917
+   K=13 N*=  412588 MAD=2.015e-06  MAD*N/log N=0.0643
+   min ratio over N* >= 100: 0.0433
+== r = 2: alpha = 0.301029995664, partial quotients a_1..a_15 = [3, 3, 9, 2, 2, 4, 6, 2, 1, 1, 3, 1, 18, 1, 6]
+   digits certified: True (min boundary gap 1.56e-07)
+   K= 1 N*=       3 MAD=1.502e-01  MAD*N/log N=0.4101
+   K= 2 N*=      11 MAD=3.824e-02  MAD*N/log N=0.1754
+   K= 3 N*=      96 MAD=4.461e-03  MAD*N/log N=0.0938
+   K= 4 N*=     207 MAD=2.911e-03  MAD*N/log N=0.1130
+   K= 5 N*=     581 MAD=8.460e-04  MAD*N/log N=0.0772
+   K= 6 N*=    2343 MAD=4.922e-04  MAD*N/log N=0.1486
+   K= 7 N*=   13882 MAD=4.876e-05  MAD*N/log N=0.0710
+   K= 8 N*=   31081 MAD=4.455e-05  MAD*N/log N=0.1338
+   K= 9 N*=   55921 MAD=1.281e-05  MAD*N/log N=0.0655
+   K=10 N*=  101858 MAD=1.548e-05  MAD*N/log N=0.1367
+   K=11 N*=  310291 MAD=2.024e-06  MAD*N/log N=0.0497
+   K=12 N*=  427005 MAD=4.875e-06  MAD*N/log N=0.1606
+   min ratio over N* >= 100: 0.0497
+== r = 3: alpha = 0.47712125472, partial quotients a_1..a_15 = [2, 10, 2, 2, 1, 13, 1, 7, 18, 2, 2, 1, 2, 3, 4]
+   digits certified: True (min boundary gap 7.40e-08)
+   K= 1 N*=       2 MAD=1.843e-01  MAD*N/log N=0.5317
+   K= 2 N*=      22 MAD=1.906e-02  MAD*N/log N=0.1356
+   K= 3 N*=      46 MAD=1.040e-02  MAD*N/log N=0.1249
+   K= 4 N*=     131 MAD=5.486e-03  MAD*N/log N=0.1474
+   K= 5 N*=     199 MAD=2.340e-03  MAD*N/log N=0.0880
+   K= 6 N*=    2229 MAD=1.518e-04  MAD*N/log N=0.0439
+   K= 7 N*=    2450 MAD=2.860e-04  MAD*N/log N=0.0898
+   K= 8 N*=   20084 MAD=3.265e-05  MAD*N/log N=0.0662
+   K= 9 N*=  326091 MAD=2.351e-06  MAD*N/log N=0.0604
+   K=10 N*=  685221 MAD=1.138e-06  MAD*N/log N=0.0580
+   min ratio over N* >= 100: 0.0439
