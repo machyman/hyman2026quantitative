@@ -1,4 +1,5 @@
-# Versions used for the logged runs (Python 3.13). Later versions are expected to work.
+# Python 3.10 or later. Tested with the lowest versions below (Python 3.11) and with the versions of the
+# logged runs (Python 3.13; see README.md). The tests also need pytest.
 mpmath>=1.3
 numpy>=1.24
 matplotlib>=3.7

@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""s8_prime_digits_check.py -- leading digits of the primes (historical; not used by v2_5_5).
+"""s8_prime_digits_check.py -- leading digits of the primes (historical; not used by v2_5_7).
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    None in v2_5_5.  The script checked a proposition of the v1_5_1 Supplement ('primes: uniform':
-    pi_d(N)/pi(N) -> 1/9), which was removed (ruling R18).  The word 'prime' in v2_5_5 refers to
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    None in v2_5_7.  The script checked a proposition of the v1_5_1 Supplement ('primes: uniform':
+    pi_d(N)/pi(N) -> 1/9), which was removed (ruling R18).  The word 'prime' in v2_5_7 refers to
     primitive resonances, not to prime numbers.
 
 Method
@@ -22,7 +29,7 @@ Runtime
     About 3 to 20 s; about 250 MB of memory.
 
 Dependencies
-    Python 3.8+, NumPy.
+    Python 3.10+, NumPy; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.
@@ -34,34 +41,108 @@ References
 Notes
     Kept as the record of the check that led to the removal.
 """
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
 import numpy as np
 
-NMAX = 2 * 10 ** 8
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import parser
+
+__all__ = ["leading_digits", "main", "primes_up_to"]
+
+NMAX = 2 * 10**8  # needs about 200 MB for the sieve and 90 MB for the primes
+N_VALUES = (10**4, 2 * 10**4, 5 * 10**4, 10**6, 2 * 10**6, 5 * 10**6, 10**8, 2 * 10**8)
 
 
-def main():
-    """Sieve the primes up to 2 10^8 and print the digit-1 frequency and the MAD."""
-    sieve = np.ones(NMAX + 1, dtype=bool)
+def primes_up_to(n: int) -> np.ndarray:
+    """Primes p <= n by the sieve of Eratosthenes.
+
+    Parameters
+    ----------
+    n : int
+        Limit, at least 2.
+
+    Returns
+    -------
+    numpy.ndarray of int64
+        The primes in increasing order.
+
+    Raises
+    ------
+    ValueError
+        If ``n`` is less than 2.
+
+    Examples
+    --------
+    >>> primes_up_to(20).tolist()
+    [2, 3, 5, 7, 11, 13, 17, 19]
+    >>> primes_up_to(1)
+    Traceback (most recent call last):
+        ...
+    ValueError: n must be at least 2, got 1
+    """
+    if n < 2:
+        raise ValueError(f"n must be at least 2, got {n}")
+    sieve = np.ones(n + 1, dtype=bool)
     sieve[:2] = False
-    for i in range(2, int(NMAX ** 0.5) + 1):
+    for i in range(2, int(n**0.5) + 1):
         if sieve[i]:
-            sieve[i * i::i] = False
-    primes = np.nonzero(sieve)[0]
-    assert primes[-1] <= NMAX, "sieve range exceeded"
-    # leading digit = p // 10^floor(log10 p)
-    lead = (primes // 10 ** np.floor(np.log10(primes)).astype(np.int64)).astype(np.int64)
-    # guard against floating error at exact powers of ten (no prime is a power of ten, but be safe)
-    assert lead.min() >= 1 and lead.max() <= 9
+            sieve[i * i :: i] = False
+    return np.nonzero(sieve)[0]
+
+
+def leading_digits(values: np.ndarray) -> np.ndarray:
+    """Leading decimal digits of positive integers below 10^15.
+
+    Parameters
+    ----------
+    values : numpy.ndarray of int
+        Positive integers.
+
+    Returns
+    -------
+    numpy.ndarray of int64
+        Digits 1..9.
+
+    Raises
+    ------
+    ValueError
+        If a value is not positive.
+
+    Examples
+    --------
+    >>> leading_digits(np.array([7, 11, 97, 997, 1009])).tolist()
+    [7, 1, 9, 9, 1]
+    >>> leading_digits(np.array([0]))
+    Traceback (most recent call last):
+        ...
+    ValueError: values must be positive
+    """
+    if values.min() < 1:
+        raise ValueError("values must be positive")
+    # thresholds in exact integers, so a value next to a power of ten cannot be misread
+    powers = 10 ** np.arange(16, dtype=np.int64)
+    return values // powers[np.searchsorted(powers, values, side="right") - 1]
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print the share of leading digit 1 among the primes; see the header."""
+    parser(__doc__).parse_args(argv)
+    primes = primes_up_to(NMAX)
+    lead = leading_digits(primes)
     print("N            pi(N)       pi_1/pi   MAD vs uniform")
-    # N = 10^4 ... 2 10^8: pi_1/pi oscillates (the proposition of v1_5_1 Section S2 was removed)
-    for N in (10 ** 4, 2 * 10 ** 4, 5 * 10 ** 4, 10 ** 6, 2 * 10 ** 6, 5 * 10 ** 6, 10 ** 8, 2 * 10 ** 8):
-        k = np.searchsorted(primes, N, side="right")
-        counts = np.bincount(lead[:k], minlength=10)[1:]
-        frac = counts / k
-        # MAD from the uniform law 1/9 (not from Benford's law)
-        mad = np.mean(np.abs(frac - 1 / 9))
-        print(f"{N:>10d} {k:>10d}   {frac[0]:.4f}    {mad:.4f}")
+    for n in N_VALUES:
+        k = np.searchsorted(primes, n, side="right")
+        share = np.bincount(lead[:k], minlength=10)[1:] / k
+        # deviation from the uniform law 1/9, not from Benford's law
+        print(f"{n:>10d} {k:>10d}   {share[0]:.4f}    {np.mean(np.abs(share - 1 / 9)):.4f}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

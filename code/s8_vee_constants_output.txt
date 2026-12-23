@@ -1,4 +1,6 @@
-PASS  sum_a 2/(a sqrt(a+1)) = 4.3416017   (needs < 4.5)
+PASS  sum_a 2/(a sqrt(a+1)) = 4.3680189   (needs < 4.5)
+PASS  sum_{a<=10} 1/(a sqrt(a+1)) = 1.5763576   (needs < 1.577)
+PASS  int_10^inf x^(-3/2) dx = 0.63245553   (needs < 0.633)
 PASS  4.5 / 2^(5/2) = 0.79549513   (needs < 0.8)
 PASS  max_n n (0.8)^n = 1.6384   (needs <= 2)
 PASS  120 c = 0.24   (needs <= 0.24)
@@ -9,4 +11,4 @@ PASS  max_{0<=pi<=1} (1-pi) e^pi = 1.0   (needs <= 1)
 PASS  5(k+1) log 2 <= 5k for 3 <= k < 1000 = True   (needs true)
 PASS  floor(x) >= x/2 on [1, 1000) = True   (needs true)
 PASS  2/(1+1/kappa) = 2 kappa/(1+kappa), kappa = 0.1..1 = True   (needs identity)
-11 of 11 checks pass
+13 of 13 checks pass

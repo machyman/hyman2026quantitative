@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """c56_rho4_exact.py -- exact value E|A_4| = 2 ln 2 / 27 by computer algebra.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Supplement Section S3.9 (The constants): E|A_4| = E|G_theta(a) - G_theta(-2a)| = 2 ln 2/27, so the
-    Cauchy scale of digit 4 is rho_4 = (6/pi) E|A_4| = 0.0981 (Theorem 5.6; Table 1, digit 4).
-    G_theta is the function of Lemma 5.8.  The control E|A_1| = 1/12 is the third value of Lemma 5.8.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Supplement Section S3.9 [SI:ab-sec:const] (The constants): E|A_4| = E|G_theta(a) - G_theta(-2a)| = 2
+    ln 2/27, so the Cauchy scale of digit 4 is rho_4 = (6/pi) E|A_4| = 0.0981
+    (Theorem 5.6 [thm:annealed]; Table 1 [tab:annealed], digit 4). G_theta is the function of
+    Lemma 5.8 [lem:amplitude].  The control E|A_1| = 1/12 is the third value of
+    Lemma 5.8 [lem:amplitude].
 
 Method
     G_theta(v) = theta (v - (1-theta)/2) on [0, 1-theta) and (theta-1)(v - (2-theta)/2) on [1-theta, 1).
@@ -29,207 +38,188 @@ Runtime
     About 2 s.
 
 Dependencies
-    Python 3.8+, SymPy (tested with 1.14).
+    Python 3.10+, SymPy (tested with 1.14).
 
 Reproducibility
-    Deterministic: no random input.  Exact integer or interval arithmetic throughout.  Exact symbolic arithmetic; no floating point in the result.
+    Deterministic: no random input.  Exact integer or interval arithmetic throughout.  Exact symbolic
+    arithmetic; no floating point in the result.
 
 References
     Dolgopyat and Sarig (2020). Quenched and annealed temporal limit theorems for
         circle rotations. Asterisque 415.
-    The amplitude G_theta and the scales rho_d: Lemma 5.8 and Theorem 5.6 of the paper.
+    The amplitude G_theta and the scales rho_d: Lemma 5.8 [lem:amplitude] and Theorem 5.6 [thm:annealed]
+    of the paper.
 
 Notes
-    Written for check 5 of review round C56; the statement numbers above are those of v2_5_5.
+    Independent by design: it imports nothing from benford_rotations.
 """
+
+from __future__ import annotations
+
+import argparse
 import sys
+from collections.abc import Callable, Sequence
+
 import sympy as sp
 
-PLANT = "--plant" in sys.argv
-assert set(sys.argv[1:]) <= {"--plant"}, "the only option is --plant"
-t = sp.symbols("theta", positive=True)
-half = sp.Rational(1, 2)
+__all__ = ["digit1_amplitude", "digit4_amplitude", "expected_abs", "main"]
+
+T = sp.symbols("theta", positive=True)
+ZERO, ONE, HALF, THIRD = sp.Integer(0), sp.Integer(1), sp.Rational(1, 2), sp.Rational(1, 3)
+E1_VALUE = sp.Rational(1, 12)
+E4_VALUE = 2 * sp.log(2) / 27
+
+# an amplitude takes (phase a, midpoint of its a-interval, sample theta) and returns D(a)
+Amplitude = Callable[[sp.Expr, sp.Expr, sp.Rational], sp.Expr]
 
 
-def Gsym(v_expr, t0):
-    """Return G_theta(v) as a SymPy expression, with the branch chosen at theta = t0.
+def _g(v: sp.Expr, v_mid: sp.Expr, t0: sp.Rational) -> sp.Expr:
+    # G_theta(v) of Lemma 5.8 [lem:amplitude] on the branch that holds at theta = t0 and v = v_mid
+    sample = v_mid.subs(T, t0)
+    shift = sp.floor(sample)
+    v = v - shift
+    if sample - shift < 1 - t0:
+        return T * (v - (1 - T) / 2)
+    return (T - 1) * (v - (2 - T) / 2)
 
-    Helper kept for reference; the integrals use the local function Gat of D4 and D1.
+
+def digit4_amplitude(a: sp.Expr, a_mid: sp.Expr, t0: sp.Rational) -> sp.Expr:
+    """G_theta(a) - G_theta(-2a), the amplitude of digit 4 (phases of log10 4 and log10 5).
 
     Parameters
     ----------
-    v_expr : sympy.Expr
-        The argument v as an expression in theta.
+    a : sympy.Expr
+        Phase, linear in theta.
+    a_mid : sympy.Expr
+        Midpoint of the a-interval, which fixes the branches.
     t0 : sympy.Rational
-        Sample value of theta that fixes the branch and the integer shift.
+        Sample theta, which fixes them too.
 
     Returns
     -------
     sympy.Expr
-        theta (v - (1-theta)/2) or (theta-1)(v - (2-theta)/2), as in Lemma 5.8.
+        Polynomial in theta.
+
+    Examples
+    --------
+    >>> sp.expand(digit4_amplitude(THIRD, THIRD, HALF))        # -2/3 = 1/3 mod 1: the terms cancel
+    0
+    >>> sp.expand(digit4_amplitude(HALF, HALF, sp.Rational(1, 4)))      # G(1/2) - G(0)
+    theta/2
     """
-    v0 = v_expr.subs(t, t0)
-    v0 = v0 - sp.floor(v0)
-    shift = sp.floor(v_expr.subs(t, t0))
-    v = v_expr - shift
-    if v0 < 1 - t0:
-        return t * (v - (1 - t) / 2)
-    return (t - 1) * (v - (2 - t) / 2)
+    return _g(a, a_mid, t0) - _g(-2 * a, -2 * a_mid, t0)
 
 
-def expected_abs(Dfun, kinks, cuts):
-    """Integrate |D(a)| over a in [0, 1) and theta in [0, 1), exactly.
+def digit1_amplitude(a: sp.Expr, a_mid: sp.Expr, t0: sp.Rational) -> sp.Expr:
+    """G_theta(-a) - G_theta(0), the amplitude of digit 1, whose left endpoint is 0.
 
     Parameters
     ----------
-    Dfun : callable
-        D4 or D1: maps (a_expr, a_mid, t0) to D(a) as an expression in theta.
-    kinks : list of sympy.Expr
-        Points in a (functions of theta) where D changes slope.
-    cuts : list of sympy.Rational
-        Endpoints of the theta-intervals on which the order of the kinks is fixed.
+    a, a_mid, t0
+        As in ``digit4_amplitude``.
 
     Returns
     -------
     sympy.Expr
-        The exact value of E|D| for theta and a independent and uniform.
+        Polynomial in theta.
+
+    Examples
+    --------
+    >>> sp.expand(digit1_amplitude(ONE, sp.Rational(99, 100), HALF))
+    0
+    >>> sp.expand(digit1_amplitude(HALF, HALF, sp.Rational(1, 4)))
+    theta/2
     """
-    total = sp.Integer(0)
-    for lo, hi in zip(cuts[:-1], cuts[1:]):
-        mid = (lo + hi) / 2
-        # kinks sorted by their value at the theta-midpoint; the order is fixed on the interval
-        ks = sorted(set(kinks), key=lambda e: e.subs(t, mid))
-        # end values of D on each a-interval, taken as limits from inside the interval
-        pieces = []
-        roots = set()
-        for k0, k1 in zip(ks[:-1], ks[1:]):
-            # skip a-intervals of zero length
+    return _g(-a, -a_mid, t0) + T * (1 - T) / 2
+
+
+def expected_abs(
+    amplitude: Amplitude, kinks: Sequence[sp.Expr], cuts: Sequence[sp.Rational], plant: bool = False
+) -> sp.Expr:
+    """Exact integral of |D(a)| over a and theta in [0, 1].
+
+    Parameters
+    ----------
+    amplitude : callable
+        D, linear in a between consecutive kinks.
+    kinks : sequence of sympy.Expr
+        The kinks in a, 0 and 1 included, as functions of theta.
+    cuts : sequence of sympy.Rational
+        Values of theta, 0 and 1 included, between which the order of the kinks is fixed.
+    plant : bool, optional
+        Use the same-sign formula everywhere, a fault that the control must catch.
+
+    Returns
+    -------
+    sympy.Expr
+        The value in closed form.
+
+    Raises
+    ------
+    ValueError
+        If fewer than two cuts are given.
+
+    Examples
+    --------
+    >>> expected_abs(digit1_amplitude, [ZERO, ONE, T], [ZERO, ONE])
+    1/12
+    >>> expected_abs(digit1_amplitude, [ZERO, ONE, T], [ZERO])
+    Traceback (most recent call last):
+        ...
+    ValueError: need at least the cuts 0 and 1
+    """
+    if len(cuts) < 2:
+        raise ValueError("need at least the cuts 0 and 1")
+    total = ZERO
+    for low, high in zip(cuts[:-1], cuts[1:], strict=True):
+        middle = (low + high) / 2
+        ordered = sorted(set(kinks), key=lambda e, at=middle: sp.sympify(e).subs(T, at))
+        pieces, roots = [], set()
+        for k0, k1 in zip(ordered[:-1], ordered[1:], strict=True):
             if sp.simplify(k0 - k1) == 0:
                 continue
-            am = (k0 + k1) / 2
-            Dm = lambda a_expr: Dfun(a_expr, am, mid)
-            # end values d0 = D(k0), d1 = D(k1); D is linear in a between kinks
-            d0, d1 = sp.expand(Dm(k0)), sp.expand(Dm(k1))
+            a_mid = (k0 + k1) / 2
+            d0, d1 = (sp.expand(amplitude(k, a_mid, middle)) for k in (k0, k1))
             pieces.append((d0, d1, sp.expand(k1 - k0)))
             for d in (d0, d1):
                 if d != 0:
-                    # real roots in theta where an end value changes sign
-                    for r in sp.real_roots(sp.Poly(d, t)):
-                        if lo < r < hi:
-                            roots.add(r)
-        # split the theta-interval at the real roots of the end values: each sign is then constant
-        sub = [lo] + sorted(roots) + [hi]
-        for s0, s1 in zip(sub[:-1], sub[1:]):
-            sm = (s0 + s1) / 2
-            for d0, d1, ln in pieces:
-                v0, v1 = d0.subs(t, sm), d1.subs(t, sm)
-                a0 = d0 if v0 >= 0 else -d0
-                a1 = d1 if v1 >= 0 else -d1
-                # integral of |D| over a linear piece: trapezoid without a sign change, two triangles with one
-                if v0 * v1 >= 0 or PLANT:
-                    integrand = ln * (a0 + a1) / 2
+                    roots.update(r for r in sp.real_roots(sp.Poly(d, T)) if low < r < high)
+        # between consecutive roots every end value keeps its sign
+        points = [low, *sorted(roots), high]
+        for s0, s1 in zip(points[:-1], points[1:], strict=True):
+            sample = (s0 + s1) / 2
+            for d0, d1, length in pieces:
+                v0, v1 = d0.subs(T, sample), d1.subs(T, sample)
+                size = (d0 if v0 >= 0 else -d0) + (d1 if v1 >= 0 else -d1)
+                if v0 * v1 >= 0 or plant:
+                    area = length * size / 2  # one trapezoid
                 else:
-                    integrand = ln * (d0 ** 2 + d1 ** 2) / (2 * (a0 + a1))
-                total += sp.integrate(sp.cancel(integrand), (t, s0, s1))
+                    area = length * (d0**2 + d1**2) / (2 * size)  # two triangles
+                total += sp.integrate(sp.cancel(area), (T, s0, s1))
     return sp.simplify(total)
 
 
-def D4(a_expr, a_mid, t0):
-    """D(a) = G_theta(a) - G_theta(-2a) on one a-interval: the amplitude A_4 of digit 4.
-
-    Parameters
-    ----------
-    a_expr : sympy.Expr
-        Point a at which D is evaluated (a kink, as a function of theta).
-    a_mid : sympy.Expr
-        Midpoint of the a-interval; it fixes the branches of G_theta.
-    t0 : sympy.Rational
-        Sample theta inside the current theta-interval.
-
-    Returns
-    -------
-    sympy.Expr
-        D(a) as a polynomial in theta, valid on the whole a-interval.
-    """
-    # branches fixed by the midpoint a_mid of the a-interval at theta = t0
-    def Gat(v_expr, v_mid_expr):
-        """G_theta(v), with the branch and the integer shift fixed at v_mid and theta = t0.
-
-        Parameters
-        ----------
-        v_expr : sympy.Expr
-            Argument v.
-        v_mid_expr : sympy.Expr
-            Value of v at the interval midpoint, used to choose the branch.
-
-        Returns
-        -------
-        sympy.Expr
-            G_theta(v) on the chosen branch.
-        """
-        v0 = v_mid_expr.subs(t, t0)
-        shift = sp.floor(v0)
-        v = v_expr - shift
-        if (v0 - shift) < 1 - t0:
-            return t * (v - (1 - t) / 2)
-        return (t - 1) * (v - (2 - t) / 2)
-    return Gat(a_expr, a_mid) - Gat(-2 * a_expr, -2 * a_mid)
+def main(argv: list[str] | None = None) -> int:
+    """Print both values in closed form; exit 1 if the check does not come out as required."""
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--plant", action="store_true", help="use a wrong area formula; the check must report FAIL")
+    plant = p.parse_args(argv).plant
+    # control: digit 1 has the value of Lemma 5.8 [lem:amplitude]
+    e1 = expected_abs(digit1_amplitude, [ZERO, ONE, T], [ZERO, ONE], plant)
+    # digit 4, Supplement Section S3.9 [SI:ab-sec:const]: the order of the kinks changes at 1/3, 1/2 and 2/3
+    e4 = expected_abs(digit4_amplitude, [ZERO, T / 2, HALF, (1 + T) / 2, ONE, 1 - T],
+                      [ZERO, THIRD, HALF, 2 * THIRD, ONE], plant)
+    difference = sp.simplify(e4 - E4_VALUE)
+    rho4 = 6 / sp.pi * e4  # the scale of digit 4 in Theorem 5.6 [thm:annealed] and Table 1 [tab:annealed]
+    print("plant =", plant)
+    print("E|A_1| =", e1, " (must be 1/12)")
+    print("E|A_4| =", e4, "=", sp.N(e4, 15))
+    print("E|A_4| - 2 ln(2)/27 =", difference)
+    print("rho_4 = (6/pi) E|A_4| =", sp.simplify(rho4), "=", sp.N(rho4, 12))
+    passed = e1 == E1_VALUE and difference == 0
+    print("RHO4 EXACT CHECK:", "PASS" if passed else "FAIL")
+    return 0 if passed != plant else 1  # a planted fault must be caught
 
 
-def D1(a_expr, a_mid, t0):
-    """Control: D(a) = G_theta({-a}) - G_theta(0), whose mean absolute value is 1/12 (Lemma 5.8).
-
-    Parameters
-    ----------
-    a_expr : sympy.Expr
-        Point a at which D is evaluated.
-    a_mid : sympy.Expr
-        Midpoint of the a-interval; it fixes the branch.
-    t0 : sympy.Rational
-        Sample theta inside the current theta-interval.
-
-    Returns
-    -------
-    sympy.Expr
-        D(a) as a polynomial in theta.
-    """
-    def Gat(v_expr, v_mid_expr):
-        """G_theta(v), with the branch and the integer shift fixed at v_mid and theta = t0.
-
-        Parameters
-        ----------
-        v_expr : sympy.Expr
-            Argument v.
-        v_mid_expr : sympy.Expr
-            Value of v at the interval midpoint.
-
-        Returns
-        -------
-        sympy.Expr
-            G_theta(v) on the chosen branch.
-        """
-        v0 = v_mid_expr.subs(t, t0)
-        shift = sp.floor(v0)
-        v = v_expr - shift
-        if (v0 - shift) < 1 - t0:
-            return t * (v - (1 - t) / 2)
-        return (t - 1) * (v - (2 - t) / 2)
-    return Gat(-a_expr, -a_mid) - (-t * (1 - t) / 2)
-
-
-Z, O = sp.Integer(0), sp.Integer(1)
-# control: digit 1 must give exactly 1/12 (third value of Lemma 5.8)
-E1 = expected_abs(D1, [Z, O, t], [Z, O])
-# digit 4: endpoints log10 4 = 2 log10 2 and log10 5 = 1 - log10 2 give the phases (a, -2a)
-# (Supplement S3.9); the cuts 1/3, 1/2, 2/3 are where the order of the kinks changes
-E4 = expected_abs(D4, [Z, t / 2, half + 0 * t, (1 + t) / 2, O, 1 - t],
-                  [Z, sp.Rational(1, 3), half, sp.Rational(2, 3), O])
-print("plant =", PLANT)
-print("E|A_1| =", E1, " (must be 1/12)")
-print("E|A_4| =", E4, "=", sp.N(E4, 15))
-print("E|A_4| - 2 ln(2)/27 =", sp.simplify(E4 - 2 * sp.log(2) / 27))
-# rho_4 = (6/pi) E|A_4|, the digit-4 scale of Theorem 5.6 and Table 1
-print("rho_4 = (6/pi) E|A_4| =", sp.simplify(6 / sp.pi * E4), "=", sp.N(6 / sp.pi * E4, 12))
-# PASS needs E|A_1| = 1/12 and E|A_4| = 2 ln 2/27 exactly (Lemma 5.8, Supplement S3.9)
-ok = (E1 == sp.Rational(1, 12)) and sp.simplify(E4 - 2 * sp.log(2) / 27) == 0
-print("RHO4 EXACT CHECK:", "PASS" if ok else "FAIL")
+if __name__ == "__main__":
+    sys.exit(main())

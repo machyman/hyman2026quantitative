@@ -1,18 +1,26 @@
 """powers7_lattice_q6.py -- exact MAD(510) for 7^n from the lattice lemma, against a direct count.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Supplement Proposition S7.6(i)-(ii) (Powers of 7: certified trapping window): MAD(510) = 5.985e-4
-    computed exactly from Lemma 2.5(b) with k = 6, q_6 = 510, q_7 = 2,455,069, and the lower bound
-    D_N >= (1 - N/q_7)/510 of Lemma 2.5(a).  The script also prints the coefficient
-    1/log phi + M/log(M+1) of Niederreiter's bound (Supplement Theorem S7.4): 13.25 for M = 42, the
-    value quoted in Example S7.3 and Proposition S7.5.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Supplement Proposition S7.6 [SI:thm:powers7](i)-(ii) (Powers of 7: certified trapping window):
+    MAD(510) = 5.985e-4 computed exactly from Lemma 2.5 [lem:lattice-lower](b) with k = 6, q_6 = 510,
+    q_7 = 2,455,069, and the lower bound D_N >= (1 - N/q_7)/510 of Lemma 2.5 [lem:lattice-lower](a).
+    The script also prints the coefficient 1/log phi + M/log(M+1) of Niederreiter's bound (Supplement
+    Theorem S7.4 [SI:thm:main]): 13.25 for M = 42, the value quoted in Example S7.3 [SI:ex:two-vs-seven]
+    and Proposition S7.5 [SI:thm:powers2].
 
 Method
-    Lemma 2.5(b) gives the count at N = q_6 for each digit boundary b = log10(d+1) with
-    ||q_6 b|| > q_6/q_7; the script checks this hypothesis for every boundary, forms the nine
-    deviations and MAD(510), and compares with a direct count of {n alpha}, n <= 510, at 60 digits.
-    For d = 6 the boundary b = log10 7 equals alpha, so the point {alpha} sits exactly at b, outside
-    [0, b); the script corrects that one count.
+    Lemma 2.5 [lem:lattice-lower](b) gives the count at N = q_6 for each digit boundary b = log10(d+1)
+    with ||q_6 b|| > q_6/q_7; the script checks this hypothesis for every boundary except d = 6, forms
+    the nine deviations and MAD(510), and compares with a direct count of {n alpha}, n <= 510, at 60
+    digits. For d = 6 the boundary b = log10 7 equals alpha, so the point {alpha} sits exactly at b,
+    outside [0, b); the script corrects that one count.
 
 Usage
     python3 -I powers7_lattice_q6.py
@@ -23,10 +31,10 @@ Output
     (3 + 13.25 log N)/N < 0.01 and that bound at N = 10^6.  Saved log: powers7_lattice_q6_output.txt.
 
 Runtime
-    Under 1 s.
+    About 1 s.
 
 Dependencies
-    Python 3.8+, mpmath.
+    Python 3.10+, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.  mpmath at 60 digits.
@@ -35,49 +43,163 @@ References
     Kuipers and Niederreiter (1974). Uniform Distribution of Sequences. Wiley.
     Khinchin (1964). Continued Fractions. University of Chicago Press.
 """
-from mpmath import mp, mpf, log10, floor, frac
-mp.dps = 60
-al = log10(mpf(7))
-q6, q7, p6 = 510, 2455069, 431
-# delta_6 = q_6 alpha - p_6 > 0: the sign that enters Lemma 2.5(b)
-d6 = q6*al - p6
-print("delta_6 =", mp.nstr(d6, 8), "(positive: even-order convergent below alpha)")
-# hypothesis of Lemma 2.5(b): ||q_6 b|| > q_6/q_7 for every boundary b
-thr = mpf(q6)/q7
-S = [mpf(0)]
-for d in range(1, 9):
-    b = log10(mpf(d+1))
-    t = frac(q6*b)
-    dist = min(t, 1-t)
-    corr = 1 if d == 6 else 0   # b = log10 7 = alpha: the point {alpha} sits exactly at b, outside [0,b)
-    # Lemma 2.5(b): count - q_6 b = 1 - {q_6 b} - 1[delta_6 < 0], corrected at b = alpha
-    S.append(1 - t - (1 if d6 < 0 else 0) - corr)
-    print(f"d={d}: {{510 log10({d+1})}} = {mp.nstr(t,8)}, ||.|| = {mp.nstr(dist,6)} > q6/q7 = {mp.nstr(thr,6)}: {dist > thr}")
-S.append(mpf(0))
-# MAD(510) from the nine differences of the boundary deviations
-mad_lemma = sum(abs(S[d] - S[d-1]) for d in range(1, 10)) / 9 / q6
-# direct
-counts = [0]*9
-B = [log10(mpf(d)) for d in range(1, 11)]
-for n in range(1, q6+1):
-    x = frac(n*al)
-    for d in range(9):
-        if B[d] <= x < B[d+1]:
-            counts[d] += 1
-mad_direct = sum(abs(mpf(counts[d])/q6 - log10(1+mpf(1)/(d+1))) for d in range(9)) / 9
-print("MAD(510) from lemma :", mp.nstr(mad_lemma, 10))
-print("MAD(510) direct     :", mp.nstr(mad_direct, 10))
-assert abs(mad_lemma - mad_direct) < mpf(10) ** -30, "Lemma 2.5(b) and the direct count disagree"
-# Lemma 2.5(a): D_N >= (1 - N/q_7)/q_6 (Proposition S7.6(i))
-print("lower bound D_N >= (1 - N/q7)/q6 at N = q7/2:", mp.nstr((1 - mpf(q7//2)/q7)/q6, 6))
-xi = (1+mp.sqrt(5))/2
-# coefficient 1/log phi + M/log(M+1) of Niederreiter's bound (Theorem S7.4); 13.25 for M = 42
-c42 = 1/mp.log(xi) + 42/mp.log(43)
-print("coefficient M=42:", mp.nstr(c42, 8), " M=1:", mp.nstr(1/mp.log(xi)+1/mp.log(2), 6), " M=2:", mp.nstr(1/mp.log(xi)+2/mp.log(3),6))
-for M in (42, 278, 4813):
-    print(M, mp.nstr(1/mp.log(xi) + M/mp.log(M+1), 6))
-N = 2
-while (3 + c42*mp.log(N))/N >= mpf('0.01'):
-    N += 1
-print("(3 + c42 log N)/N < 0.01 from N =", N)
-print("bound at N=1e6, M=42:", mp.nstr((3 + c42*mp.log(10**6))/10**6, 5))
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from mpmath import floor, frac, log, log10, mp, mpf, sqrt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import exit_status, parser
+
+__all__ = ["bound_coefficient", "direct_mad", "lattice_deviations", "main"]
+
+P6, Q6, Q7 = 431, 510, 2_455_069  # p_6/q_6 and q_7 of log10 7
+TARGET = mpf("0.01")  # the MAD level of Example S7.3 [SI:ex:two-vs-seven]
+AGREEMENT = mpf(10) ** -30  # both values of MAD(510) carry 60 digits; far above their rounding error
+DIGITS = 60
+
+
+def lattice_deviations() -> list[tuple[mpf, mpf, mpf]]:
+    """Deviations of the counts of [0, log10(d+1)) at N = q_6 for base 7, from Lemma 2.5 [lem:lattice-lower](b).
+
+    Returns
+    -------
+    list of (mpf, mpf, mpf)
+        For d = 1..8 the phase {q_6 b}, the distance ||q_6 b|| and the deviation count - q_6 b,
+        b = log10(d+1).
+
+    Raises
+    ------
+    ValueError
+        If a boundary other than alpha violates the hypothesis ||q_6 b|| > q_6/q_7 of the lemma.
+
+    Examples
+    --------
+    >>> rows = lattice_deviations()
+    >>> [d for d, (_, dist, _) in enumerate(rows, 1) if dist <= mpf(510) / 2455069]   # b = alpha
+    [6]
+    >>> mp.nstr(rows[0][2], 4)
+    '0.4747'
+    """
+    alpha = log10(mpf(7))
+    # sign of delta_6 = q_6 alpha - p_6, which enters Lemma 2.5 [lem:lattice-lower](b)
+    below = Q6 * alpha - P6 < 0
+    rows = []
+    for d in range(1, 9):
+        phase = frac(Q6 * log10(mpf(d + 1)))
+        distance = min(phase, 1 - phase)
+        if distance <= mpf(Q6) / Q7 and d != 6:
+            raise ValueError(f"Lemma 2.5 [lem:lattice-lower](b) does not apply to the boundary log10 {d + 1}")
+        # at d = 6 the boundary is alpha itself, and ||q_6 alpha|| < q_6/q_7: the lemma's count would
+        # include the one point {alpha}, which sits on the boundary and so lies outside [0, b)
+        rows.append((phase, distance, 1 - phase - (1 if below else 0) - (1 if d == 6 else 0)))
+    return rows
+
+
+def direct_mad(n_terms: int = Q6) -> mpf:
+    """MAD(n) of the leading digits of 7, ..., 7^n, by placing every {k log10 7}.
+
+    Parameters
+    ----------
+    n_terms : int, optional
+        Number of terms.
+
+    Returns
+    -------
+    mpf
+        MAD at the working precision.
+
+    Raises
+    ------
+    ValueError
+        If ``n_terms`` is less than 1.
+
+    Examples
+    --------
+    >>> mp.nstr(direct_mad(510), 4)
+    '0.0005985'
+    >>> direct_mad(0)
+    Traceback (most recent call last):
+        ...
+    ValueError: n_terms must be at least 1, got 0
+    """
+    if n_terms < 1:
+        raise ValueError(f"n_terms must be at least 1, got {n_terms}")
+    bounds = [log10(mpf(d)) for d in range(1, 11)]
+    counts = [0] * 9
+    for k in range(1, n_terms + 1):
+        x = frac(k * log10(mpf(7)))
+        for i in range(9):
+            if bounds[i] <= x < bounds[i + 1]:
+                counts[i] += 1
+    return sum(abs(mpf(counts[i]) / n_terms - log10(1 + mpf(1) / (i + 1))) for i in range(9)) / 9
+
+
+def bound_coefficient(m: int) -> mpf:
+    """Coefficient 1/log phi + M/log(M+1) of Theorem S7.4 [SI:thm:main], at the working precision.
+
+    Parameters
+    ----------
+    m : int
+        Bound M >= 1 on the partial quotients.
+
+    Returns
+    -------
+    mpf
+        The coefficient; rounded up it is 13.25 for M = 42.
+
+    Raises
+    ------
+    ValueError
+        If ``m`` is less than 1.
+
+    Examples
+    --------
+    >>> mp.nstr(bound_coefficient(42), 6)
+    '13.2447'
+    >>> mp.nstr(bound_coefficient(1), 6)
+    '3.52078'
+    """
+    if m < 1:
+        raise ValueError(f"M must be at least 1, got {m}")
+    return 1 / log((1 + sqrt(5)) / 2) + mpf(m) / log(m + 1)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print both values of MAD(510) and the bounds; exit 1 if the values disagree."""
+    parser(__doc__).parse_args(argv)
+    mp.dps = DIGITS
+    print("delta_6 =", mp.nstr(Q6 * log10(mpf(7)) - P6, 8), "(positive: even-order convergent below alpha)")
+    rows = lattice_deviations()
+    threshold = mp.nstr(mpf(Q6) / Q7, 6)
+    for d, (phase, distance, _) in enumerate(rows, start=1):
+        print(f"d={d}: {{510 log10({d + 1})}} = {mp.nstr(phase, 8)}, ||.|| = {mp.nstr(distance, 6)} "
+              f"> q6/q7 = {threshold}: {distance > mpf(Q6) / Q7}")
+    ends = [mpf(0), *(row[2] for row in rows), mpf(0)]
+    # Delta(d) is the difference of the deviations at the two ends of the digit interval
+    from_lemma = sum(abs(ends[d] - ends[d - 1]) for d in range(1, 10)) / 9 / Q6
+    direct = direct_mad()
+    print("MAD(510) from lemma :", mp.nstr(from_lemma, 10))
+    print("MAD(510) direct     :", mp.nstr(direct, 10))
+    # Lemma 2.5 [lem:lattice-lower](a): D_N >= (1 - N/q_7)/q_6, the bound of
+    # Proposition S7.6 [SI:thm:powers7](i)
+    print("lower bound D_N >= (1 - N/q7)/q6 at N = q7/2:", mp.nstr((1 - floor(mpf(Q7) / 2) / Q7) / Q6, 6))
+    c42 = bound_coefficient(42)
+    print("coefficient M=42:", mp.nstr(c42, 8), " M=1:", mp.nstr(bound_coefficient(1), 6),
+          " M=2:", mp.nstr(bound_coefficient(2), 6))
+    for m in (42, 278, 4813):
+        print(m, mp.nstr(bound_coefficient(m), 6))
+    n = 2
+    while (3 + c42 * log(n)) / n >= TARGET:  # the bound decreases for n >= 2, so the loop ends
+        n += 1
+    print("(3 + c42 log N)/N < 0.01 from N =", n)
+    print("bound at N=1e6, M=42:", mp.nstr((3 + c42 * log(10**6)) / 10**6, 5))
+    return exit_status(abs(from_lemma - direct) < AGREEMENT)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

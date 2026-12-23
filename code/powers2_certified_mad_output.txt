@@ -3,3 +3,4 @@ min distance from {n alpha} to a digit boundary: 5.202e-08
 error bound on {n alpha}: 1.000e-54  ->  digits certified: True
 max over N of MAD(N) * N / (log10 N)^2 = 0.300706 at N = 146
 certified constant (rounded up to 2 decimals): 0.31
+last N <= 1000000 with MAD(N) >= 0.01: 82

@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """s6_survey_certified_cf.py -- certified continued fractions of log10 n for n = 2, ..., 100.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Supplement Table S2 (exceptional bases) and the survey of bases 2-100 in Supplement Section S7.3:
-    the maximum of a_1..a_100 and its position for every n with log10 n irrational.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Supplement Table S2 [SI:tab:exceptional] (exceptional bases) and the survey of bases 2-100 in the
+    Supplement's survey of integer bases: the maximum of a_1..a_100 and its position for every n with
+    log10 n irrational.
 
 Method
     Interval arithmetic (mpmath.iv) at 400 decimal digits: log10 r is enclosed in an interval
@@ -24,77 +32,103 @@ Runtime
     Under 1 s.
 
 Dependencies
-    Python 3.8+, mpmath.
+    Python 3.10+, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.  Exact integer or interval arithmetic throughout.
 
 References
     Khinchin (1964). Continued Fractions. University of Chicago Press.
-
-Notes
-    Written when the table was Table 5; the statement numbers above are those of v2_5_5.
 """
-from mpmath import iv, mp
 
-iv.dps = 400
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import exit_status, parser
+from benford_rotations.continued import certified_quotients, log10_interval
+
+__all__ = ["largest_quotient", "main", "survey_bases"]
+
 TERMS = 100
+LAST_BASE = 100
 
 
-def cert_cf(x, n):
-    """Certified partial quotients of the number enclosed by an interval.
+def survey_bases(last: int = LAST_BASE) -> list[int]:
+    """Bases 2, ..., last with log10 n irrational: the powers of ten are left out.
 
     Parameters
     ----------
-    x : mpmath.iv.mpf
-        Interval enclosing a positive irrational.
-    n : int
-        Maximum number of quotients, a_0 included.
+    last : int, optional
+        Largest base, at least 2.
 
     Returns
     -------
     list of int
-        [a_0, a_1, ...]: every quotient is the same for all points of the interval.
+        The bases.
+
+    Raises
+    ------
+    ValueError
+        If ``last`` is less than 2.
+
+    Examples
+    --------
+    >>> survey_bases(12)
+    [2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+    >>> len(survey_bases())
+    97
     """
-    out = []
-    for _ in range(n):
-        # floor of both interval endpoints: accept the quotient only if they agree
-        a_lo, a_hi = int(mp.floor(x.a)), int(mp.floor(x.b))
-        if a_lo != a_hi:
-            break
-        out.append(a_lo)
-        x = x - a_lo
-        if x.a <= 0:
-            break
-        x = 1 / x
-    return out
+    if last < 2:
+        raise ValueError(f"last must be at least 2, got {last}")
+    # log10 n is rational only for a power of ten: 10^(a/b) = n forces n = 10^c
+    return [n for n in range(2, last + 1) if n != 10 ** (len(str(n)) - 1)]
 
 
-def main():
-    """Survey n = 2..100 and print the maxima of the first 100 partial quotients."""
-    rows = {}
-    short = []
-    for n in range(2, 101):
-        if n in (10, 100):
-            continue                       # log10 n rational
-        # log10 n enclosed by interval arithmetic; a_0 is dropped below
-        a = cert_cf(iv.log(n) / iv.log(10), TERMS + 1)
-        pq = a[1:]
-        # record bases where interval arithmetic stops early (none at 400 digits)
-        if len(pq) < TERMS:
-            short.append((n, len(pq)))
-        # maximum of a_1..a_100 and its index: the columns of Table S2
-        m = max(pq)
-        rows[n] = (m, pq.index(m) + 1, len(pq))
-    assert len(rows) == 97, "expected 97 bases with log10 n irrational"
+def largest_quotient(n: int, terms: int = TERMS) -> tuple[int, int, int]:
+    """Largest of a_1..a_terms of log10 n, certified by interval arithmetic.
+
+    Parameters
+    ----------
+    n : int
+        Base with log10 n irrational.
+    terms : int, optional
+        Number of quotients.
+
+    Returns
+    -------
+    (int, int, int)
+        The maximum, its first index k, and the number of certified quotients: the columns of
+        Table S2 [SI:tab:exceptional].
+
+    Examples
+    --------
+    >>> largest_quotient(7)
+    (4813, 7, 100)
+    >>> largest_quotient(2)
+    (42, 22, 100)
+    """
+    quotients = certified_quotients(log10_interval(n), terms + 1)[1:]
+    top = max(quotients)
+    return top, quotients.index(top) + 1, len(quotients)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print the survey; exit 1 if an expansion was not certified to 100 terms."""
+    parser(__doc__).parse_args(argv)
+    rows = {n: largest_quotient(n) for n in survey_bases()}
+    short = [(n, row[2]) for n, row in rows.items() if row[2] < TERMS]
     print("bases surveyed:", len(rows), "| with fewer than 100 certified quotients:", short)
-    # trapping candidates: maxima >= 1000
     print("max >= 1000:", [(n, r[0], r[1]) for n, r in rows.items() if r[0] >= 1000])
     print("100 <= max < 1000:", [(n, r[0], r[1]) for n, r in rows.items() if 100 <= r[0] < 1000])
-    # rows quoted in Supplement Section S7.3 and Table S2
+    # the rows quoted in the Supplement and in Table S2 [SI:tab:exceptional]
     for n in (2, 3, 5, 6, 7, 49, 89):
         print(f"n = {n}: max {rows[n][0]} at k = {rows[n][1]}")
+    return exit_status(not short)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

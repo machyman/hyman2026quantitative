@@ -1,9 +1,18 @@
-"""optimality_nstar_check.py -- numerical evidence on Problem S7.7: MAD along N* = q_K + q_{K-2} + ...
+"""optimality_nstar_check.py -- numerical evidence on Problem S7.7 [SI:thm:optimality]: MAD along N* =
+q_K + q_{K-2} + ...
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Supplement Problem S7.7 (Lower bound for MAD at bounded type) and Remark S7.8; the evidence is
-    reported in Supplement Section S9 (bounded type: dimensions and evidence), where N*_K =
-    q_K + q_{K-2} + q_{K-4} + ... uses alternate convergent levels.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Supplement Problem S7.7 [SI:thm:optimality] (Lower bound for MAD at bounded type) and
+    Remark S7.8 [SI:rem:open-optimality]; the evidence is reported in Supplement
+    Section S9 [SI:sec:S-figures] (bounded type: dimensions and evidence), where N*_K = q_K + q_{K-2} +
+    q_{K-4} + ... uses alternate convergent levels.
 
 Method
     For alpha = log10 r (r = golden ratio, 2, 3): the continued fraction, the convergent denominators
@@ -29,7 +38,7 @@ Runtime
     About 1 s.
 
 Dependencies
-    Python 3.8+, mpmath.
+    Python 3.10+, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.  Exact integer or interval arithmetic throughout.
@@ -37,114 +46,96 @@ Reproducibility
 References
     Kuipers and Niederreiter (1974). Uniform Distribution of Sequences. Wiley.
     Drmota and Tichy (1997). Sequences, Discrepancies and Applications. Springer.
-
-Notes
-    Written when the question was Problem 4.9; the statement numbers above are those of v2_5_5.
 """
+
+from __future__ import annotations
+
 import math
 import sys
-from mpmath import mp, mpf, log10, floor, sqrt
+from pathlib import Path
 
-Nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 1_000_000
-assert Nmax >= 100, "Nmax must be at least 100"
-P = 60
-mp.dps = 80
-SCALE = 10 ** P
-B = [int(floor(log10(mpf(d)) * SCALE)) for d in range(1, 11)]
-B[9] = SCALE
-p = [math.log10(1 + 1 / d) for d in range(1, 10)]
+from mpmath import log10, mp, mpf, sqrt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import at_least, exit_status, parser
+from benford_rotations.continued import convergents, gauss_quotients
+from benford_rotations.digits import DigitStream, mad
+
+__all__ = ["alternate_level_sums", "main"]
+
+RATIO_FROM = 100  # the minimum ratio is taken over N* >= 100
 
 
-def cf(x, n=40):
-    """First n partial quotients of x by the Gauss map, at the working precision.
+def alternate_level_sums(denominators: list[int], nmax: int) -> list[int]:
+    """The integers N*_K = q_K + q_{K-2} + ... up to a limit (Supplement Section S9 [SI:sec:S-figures]).
 
     Parameters
     ----------
-    x : mpmath.mpf
-        Positive real number.
-    n : int, optional
-        Number of quotients (default 40).
+    denominators : list of int
+        q_0, q_1, q_2, ...
+    nmax : int
+        Largest value kept.
 
     Returns
     -------
     list of int
-        [a_0, a_1, ...]; shorter if x is rational at this precision.
+        N*_1, N*_2, ... while they do not exceed ``nmax``.
+
+    Raises
+    ------
+    ValueError
+        If ``nmax`` is less than 1.
+
+    Examples
+    --------
+    >>> alternate_level_sums([1, 1, 2, 3, 5, 8], 10)
+    [1, 3, 4, 8]
+    >>> alternate_level_sums([1, 1], 0)
+    Traceback (most recent call last):
+        ...
+    ValueError: nmax must be at least 1, got 0
     """
-    a = []
-    for _ in range(n):
-        # Gauss map: a_i = floor(x), then x -> 1/(x - a_i)
-        ai = int(floor(x))
-        a.append(ai)
-        x = x - ai
-        if x == 0:
+    if nmax < 1:
+        raise ValueError(f"nmax must be at least 1, got {nmax}")
+    out = []
+    for top in range(1, len(denominators)):
+        total = sum(denominators[j] for j in range(top, -1, -2))
+        if total > nmax:
             break
-        x = 1 / x
-    return a
+        out.append(total)
+    return out
 
 
-def run(name, alpha, r_int=None):
-    """Compute MAD(N*_K) for every N*_K <= Nmax and print the ratios.
-
-    Parameters
-    ----------
-    name : str
-        Label printed in the header.
-    alpha : mpmath.mpf
-        log10 r.
-    r_int : int or None, optional
-        r when it is an integer, for exact small powers.
-    """
-    a = cf(alpha)
-    # q_0 = 1, q_1 = a_1
-    q = [1, a[1]]
-    for k in range(2, len(a)):
-        # q_k = a_k q_{k-1} + q_{k-2}
-        q.append(a[k] * q[-1] + q[-2])
-    nstars = []
-    for K in range(1, len(q)):
-        # N*_K = q_K + q_{K-2} + ...: alternate convergent levels (Supplement S9)
-        N = sum(q[j] for j in range(K, -1, -2))
-        if N > Nmax:
-            break
-        nstars.append((K, N))
-    # {alpha} scaled by 10^P
-    A = int(floor((alpha % 1) * SCALE))
-    targets = {N: K for K, N in nstars}
-    counts = [0] * 9
-    x = 0
-    gap = SCALE
-    res = []
-    for n in range(1, max(targets) + 1):
-        # {n alpha} = n A mod 10^P, exactly
-        x = (x + A) % SCALE
-        lo, hi = 0, 9
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if x >= B[mid]:
-                lo = mid
-            else:
-                hi = mid
-        if r_int is not None and n <= 64:
-            lo = int(str(r_int ** n)[0]) - 1   # exact digit; small powers can sit on a boundary
-        else:
-            # distance to the nearest boundary: the certificate
-            gap = min(gap, x - B[lo], B[lo + 1] - x)
-        counts[lo] += 1
-        if n in targets:
-            # MAD(N) at N = N*_K
-            mad = sum(abs(counts[d] / n - p[d]) for d in range(9)) / 9
-            # the ratio MAD(N*) N*/log N* that Problem S7.7 asks to bound below
-            res.append((targets[n], n, mad, mad * n / math.log(n) if n > 1 else float("nan")))
-    print(f"== {name}: alpha = {mp.nstr(alpha % 1, 12)}, partial quotients a_1..a_15 = {a[1:16]}")
-    print(f"   digits certified: {gap > max(targets) + 2} (min boundary gap {gap / SCALE:.2e})")
-    for K, N, mad, ratio in res:
-        print(f"   K={K:2d} N*={N:8d} MAD={mad:.3e}  MAD*N/log N={ratio:.4f}")
-    rs = [r for K, N, m, r in res if N >= 100]
-    # the minimum ratio over N* >= 100: the evidence on Problem S7.7
-    print(f"   min ratio over N* >= 100: {min(rs):.4f}")
+def _report(name: str, base, nmax: int) -> bool:
+    # one base: MAD(N*_K) and the ratio MAD(N*) N*/log N* that Problem S7.7 [SI:thm:optimality] asks to
+    # bound below
+    alpha = log10(base)
+    quotients = gauss_quotients(alpha)
+    levels = {n: k for k, n in enumerate(alternate_level_sums([q for _, q in convergents(quotients[1:])], nmax), 1)}
+    stream = DigitStream(base)
+    rows = []
+    for n, _ in stream.run(max(levels)):
+        if n in levels:
+            value = mad(stream.counts, n)
+            rows.append((levels[n], n, value, value * n / math.log(n) if n > 1 else float("nan")))
+    print(f"== {name}: alpha = {mp.nstr(alpha % 1, 12)}, partial quotients a_1..a_15 = {quotients[1:16]}")
+    print(f"   digits certified: {stream.certified} (min boundary gap {stream.min_gap / stream.scale:.2e})")
+    for k, n, value, ratio in rows:
+        print(f"   K={k:2d} N*={n:8d} MAD={value:.3e}  MAD*N/log N={ratio:.4f}")
+    print(f"   min ratio over N* >= 100: {min(r for _, n, _, r in rows if n >= RATIO_FROM):.4f}")
+    return stream.certified
 
 
-phi = (1 + sqrt(5)) / 2
-run("golden ratio", log10(phi))
-run("r = 2", log10(mpf(2)), 2)
-run("r = 3", log10(mpf(3)), 3)
+def main(argv: list[str] | None = None) -> int:
+    """Print the ratios for the golden ratio and the bases 2 and 3; exit 1 if not certified."""
+    p = parser(__doc__)
+    p.add_argument("nmax", nargs="?", type=at_least(1000), default=1_000_000)
+    args = p.parse_args(argv)
+    mp.dps = 80
+    cases = (("golden ratio", (1 + sqrt(mpf(5))) / 2), ("r = 2", 2), ("r = 3", 3))
+    return exit_status(all([_report(name, base, args.nmax) for name, base in cases]))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

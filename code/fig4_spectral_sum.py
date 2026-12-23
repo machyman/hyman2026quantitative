@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
-"""fig4_spectral_sum.py -- Supplement Figure S2: the spectral sum of Proposition S8.6 for the sawtooth.
+"""fig4_spectral_sum.py -- Supplement Figure S2 [SI:fig:spectral-convergence]: the spectral sum of
+Proposition S8.6 [SI:prop:spectral-convergence] for the sawtooth.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Supplement Figure S2 and Proposition S8.6 (spectral convergence), Remark S8.7.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Supplement Figure S2 [SI:fig:spectral-convergence] and
+    Proposition S8.6 [SI:prop:spectral-convergence] (spectral convergence),
+    Remark S8.7 [SI:rem:spectral-sharp].
 
 Method
     f(x) = {x} - 1/2, so |f^(h)| = 1/(2 pi |h|) for h != 0 and
-        S(H) = sum_{1 <= |h| <= H} |f^(h)|^2/(2 ||h alpha||) = (1/(4 pi^2)) sum_{h=1}^{H} 1/(h^2 ||h alpha||).
+        S(H) = sum_{1 <= |h| <= H} |f^(h)|^2/(2 ||h alpha||) = (1/(4 pi^2)) sum_{h=1}^{H} 1/(h^2 ||h
+        alpha||).
     Term-by-term majorant: for q_k <= h < q_{k+1},
         ||h alpha|| >= ||q_k alpha|| > 1/(q_{k+1} + q_k) >= 1/((M+2) h),
     where M bounds a_1..a_{k+1} in the range, so S(H) <= B(H) = ((M+2)/(4 pi^2)) sum_{h=1}^{H} 1/h,
@@ -16,7 +27,7 @@ Method
     wraps mod 2^64), so the error in h alpha is below h 2^-64 < 1e-13 for h <= 1e6.
 
 Usage
-    python3 -I fig4_spectral_sum.py
+    python3 -I fig4_spectral_sum.py [PATH]     default fig_spectral_sum.pdf
 
 Output
     fig_spectral_sum.pdf in the working directory; on stdout S(3000), S(10^6), B(3000), B(10^6) and
@@ -26,7 +37,7 @@ Runtime
     About 5 s.
 
 Dependencies
-    Python 3.8+, NumPy, Matplotlib, mpmath.
+    Python 3.10+, NumPy, Matplotlib, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.
@@ -36,84 +47,153 @@ References
     Khinchin (1964). Continued Fractions. University of Chicago Press.
 
 Notes
-    Written when the statement was Proposition 3.4; the statement numbers above are those of v2_5_5.
-    Saved log: fig4_spectral_sum_output.txt (stdout, made in session S28); check.sh reruns it with --all.
+    The file name keeps an old figure number; the figure is Supplement
+    Figure S2 [SI:fig:spectral-convergence].
 """
-import numpy as np
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
 import matplotlib
+import numpy as np
+from mpmath import floor, log10, mp, mpf, sqrt
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from mpmath import mp, mpf, sqrt, log10, floor as mpfloor
 
-mp.dps = 50
-HPLOT = 3000
-HFAR = 10 ** 6
-# phi: M = 1; log10 2: M_100 = 42, certified (Proposition S7.5)
-CASES = [("phi", (1 + sqrt(5)) / 2, 1, r"$\alpha = \phi$, $M = 1$"),
-         ("log10_2", log10(2), 42, r"$\alpha = \log_{10} 2$, $M_{100} = 42$")]
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import exit_status, parser
+
+__all__ = ["draw", "main", "majorant", "spectral_sums"]
+
+DIGITS = 50
+H_PLOT, H_MAX = 3000, 10**6
 
 
-def spectral_terms(alpha, H):
-    """Terms 1/(4 pi^2 h^2 ||h alpha||), h = 1..H, of the spectral sum.
+def spectral_sums(alpha: mpf, h_max: int) -> np.ndarray:
+    """Partial sums S(1), ..., S(h_max) of 1/(4 pi^2 h^2 ||h alpha||) (Proposition S8.6 [SI:prop:spectral-convergence]).
 
     Parameters
     ----------
     alpha : mpmath.mpf
-        Rotation number.
-    H : int
-        Number of terms.
+        Rotation number at 20 digits or more.
+    h_max : int
+        Largest truncation index, 1 <= h_max <= 10^9.
 
     Returns
     -------
     numpy.ndarray
-        Float64 array of the H terms.
+        The partial sums.
+
+    Raises
+    ------
+    ValueError
+        If ``h_max`` is out of range.
+
+    Examples
+    --------
+    >>> float(spectral_sums(mpf("0.25"), 1)[0] * np.pi**2)
+    1.0
+    >>> spectral_sums(mpf("0.25"), 0)
+    Traceback (most recent call last):
+        ...
+    ValueError: h_max must lie in 1..10^9, got 0
     """
-    frac = alpha - mpfloor(alpha)
-    # A = floor({alpha} 2^64): h A mod 2^64 is h alpha mod 1 in units of 2^-64
-    A = np.uint64(int(mpfloor(frac * mpf(2) ** 64)))
-    h = np.arange(1, H + 1, dtype=np.uint64)
+    if not 1 <= h_max <= 10**9:
+        raise ValueError(f"h_max must lie in 1..10^9, got {h_max}")
+    # h alpha mod 1 in units of 2^-64: unsigned 64-bit products wrap, which is exact reduction
+    step = np.uint64(int(floor((alpha - floor(alpha)) * mpf(2) ** 64)))
     with np.errstate(over="ignore"):
-        r = h * A                                   # exact mod 2^64
-    x = r.astype(np.float64) / 2.0 ** 64
-    # ||h alpha|| from the fractional part h alpha mod 1
-    d = np.minimum(x, 1.0 - x)
-    hf = np.arange(1, H + 1, dtype=np.float64)
-    # term |f^(h)|^2/(2 ||h alpha||) summed over h and -h: 1/(4 pi^2 h^2 ||h alpha||)
-    return 1.0 / (4 * np.pi ** 2 * hf ** 2 * d)
+        x = (np.arange(1, h_max + 1, dtype=np.uint64) * step).astype(np.float64) / 2.0**64
+    h = np.arange(1, h_max + 1, dtype=np.float64)
+    # the terms h and -h of |f^(h)|^2/(2 ||h alpha||) together
+    return np.cumsum(1.0 / (4 * np.pi**2 * h**2 * np.minimum(x, 1.0 - x)))
 
 
-def main():
-    """Draw the two panels of Figure S2 and print the values quoted in its caption."""
+def majorant(m: int, h_max: int) -> np.ndarray:
+    """The majorant B(H) = ((M + 2)/(4 pi^2)) sum_{h <= H} 1/h of Proposition S8.6 [SI:prop:spectral-convergence].
+
+    Parameters
+    ----------
+    m : int
+        Bound M >= 1 on the partial quotients.
+    h_max : int
+        Largest truncation index.
+
+    Returns
+    -------
+    numpy.ndarray
+        B(1), ..., B(h_max).
+
+    Raises
+    ------
+    ValueError
+        If ``m`` is less than 1.
+
+    Examples
+    --------
+    >>> round(float(majorant(1, 1)[0]), 6)
+    0.075991
+    >>> majorant(0, 1)
+    Traceback (most recent call last):
+        ...
+    ValueError: M must be at least 1, got 0
+    """
+    if m < 1:
+        raise ValueError(f"M must be at least 1, got {m}")
+    return (m + 2) / (4 * np.pi**2) * np.cumsum(1.0 / np.arange(1, h_max + 1, dtype=np.float64))
+
+
+def draw(panels: list[tuple[str, np.ndarray, np.ndarray]], path: str) -> None:
+    """Draw Supplement Figure S2 [SI:fig:spectral-convergence]: S(H) and B(H) for the golden ratio and for log10 2.
+
+    Parameters
+    ----------
+    panels : list of (str, numpy.ndarray, numpy.ndarray)
+        Title, S and B for each of the two panels; the second has a logarithmic axis.
+    path : str
+        Output file.
+    """
     fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.6))
-    for ax, (name, alpha, M, title) in zip(axes, CASES):
-        t = spectral_terms(alpha, HFAR)
-        # partial sums S(H) of Proposition S8.6
-        S = np.cumsum(t)
-        hf = np.arange(1, HFAR + 1, dtype=np.float64)
-        # majorant B(H) = ((M+2)/(4 pi^2)) sum 1/h
-        B = (M + 2) / (4 * np.pi ** 2) * np.cumsum(1.0 / hf)
-        assert np.all(S <= B), "the spectral sum exceeds its majorant B(H)"
-        print(f"{name}: S(3000) = {S[HPLOT - 1]:.4f}, S(10^6) = {S[-1]:.4f}, "
-              f"B(3000) = {B[HPLOT - 1]:.3f}, B(10^6) = {B[-1]:.3f}, "
-              f"max S/B = {np.max(S / B):.3f}")
-        Hs = np.arange(1, HPLOT + 1)
-        ax.plot(Hs, S[:HPLOT], color="#1f5fa8", lw=1.4, label=r"Spectral sum $S(H)$")
-        ax.plot(Hs, B[:HPLOT], color="#b03a2e", lw=1.2, ls="--", label=r"Majorant $B(H)$")
+    index = np.arange(1, H_PLOT + 1)
+    for i, (ax, (title, s, b)) in enumerate(zip(axes, panels, strict=True)):
+        ax.plot(index, s[:H_PLOT], color="#1f5fa8", lw=1.4, label=r"Spectral sum $S(H)$")
+        ax.plot(index, b[:H_PLOT], color="#b03a2e", lw=1.2, ls="--", label=r"Majorant $B(H)$")
         ax.set_title(title, fontsize=9)
         ax.set_xlabel("Truncation index $H$", fontsize=8)
         ax.tick_params(labelsize=7)
-        ax.text(0.97, 0.06 if name == "phi" else 0.30, f"$S(10^6) = {S[-1]:.3f}$ (beyond plotted $H$)",
+        ax.text(0.97, (0.06, 0.30)[i], f"$S(10^6) = {s[-1]:.3f}$ (beyond plotted $H$)",
                 transform=ax.transAxes, ha="right", fontsize=7, color="#1f5fa8")
-        if name == "log10_2":
-            ax.set_yscale("log")
-        else:
-            ax.set_ylabel("Partial sum", fontsize=8)
-        ax.legend(fontsize=6.5, loc="center right" if name == "log10_2" else "upper left", frameon=True, framealpha=0.9, edgecolor="0.8")
+        ax.legend(fontsize=6.5, loc=("upper left", "center right")[i], frameon=True, framealpha=0.9, edgecolor="0.8")
+    axes[0].set_ylabel("Partial sum", fontsize=8)
+    axes[1].set_yscale("log")
     fig.tight_layout()
-    # Supplement Figure S2
-    fig.savefig("fig_spectral_sum.pdf")
-    print("wrote fig_spectral_sum.pdf")
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print both sums, write the figure; exit 1 if S(H) exceeds B(H) anywhere."""
+    p = parser(__doc__)
+    p.add_argument("path", nargs="?", default="fig_spectral_sum.pdf")
+    args = p.parse_args(argv)
+    mp.dps = DIGITS
+    cases = (("phi", (1 + sqrt(5)) / 2, 1, r"$\alpha = \phi$, $M = 1$"),
+             ("log10_2", log10(2), 42, r"$\alpha = \log_{10} 2$, $M_{100} = 42$"))
+    panels, clean = [], True
+    for name, alpha, m, title in cases:
+        s, b = spectral_sums(alpha, H_MAX), majorant(m, H_MAX)
+        clean &= bool(np.all(s <= b))
+        print(f"{name}: S(3000) = {s[H_PLOT - 1]:.4f}, S(10^6) = {s[-1]:.4f}, "
+              f"B(3000) = {b[H_PLOT - 1]:.3f}, B(10^6) = {b[-1]:.3f}, max S/B = {np.max(s / b):.3f}")
+        panels.append((title, s, b))
+    draw(panels, args.path)
+    print("wrote", args.path)
+    return exit_status(clean)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

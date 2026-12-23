@@ -1,1 +1,3 @@
-Saved fig_phase_diagram.pdf
+golden ratio: M = 1, bound (M+3)(K+1)/N = 1.20e-04 at N = 10^6
+log10 2: M = 42, bound (M+3)(K+1)/N = 1.35e-03 at N = 10^6
+Saved fig_phase_diagram.{pdf,png}

@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""s6_mismatch_frequency.py -- numerical controls for the mismatch lemma (Lemma 3.2).
+"""s6_mismatch_frequency.py -- numerical controls for the mismatch lemma (Lemma 3.2 [lem:mismatch]).
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Lemma 3.2 (mismatched denominators) and its use in Theorem 3.1.  Under Lebesgue measure on a
-    continued-fraction cylinder, the phases ||q_k beta|| are rarely small; the proof bounds the
-    expected number of bad indices by a constant plus a fraction of n (eq. (bad-count)) and controls
-    the growth of the denominators through the sum in eq. (denominator-tail).  Remark 3.4 quotes the
-    frequencies of part 2 (800,000 = 4000 x 200 convergent denominators).
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Lemma 3.2 [lem:mismatch] (mismatched denominators) and its use in Theorem 3.1 [thm:zero-one].  Under
+    Lebesgue measure on a continued-fraction cylinder, the phases ||q_k beta|| are rarely small; the
+    proof bounds the expected number of bad indices by a constant plus a fraction of n (eq. (bad-count))
+    and controls the growth of the denominators through the sum in eq. (denominator-tail).
+    Remark 3.4 [rem:zero-one-scope] quotes the frequencies of part 2 (800,000 = 4000 x 200 convergent
+    denominators).
 
 Method
-    1. Constant M(s) = sum_a sqrt(a+1) P_s(a), where P_s(a) = (1+s)/((a+s)(a+1+s)) is the conditional law
-       of the next partial quotient in a cylinder with q_{k-1}/q_k = s.  For 0 <= s <= 1,
-       P_s(a) <= 2/(a(a+1)), so M(s) <= sum_a 2/(a sqrt(a+1)), the sum that the proof of Lemma 3.2
+    1. Constant M(s) = sum_a sqrt(a+1) P_s(a), where P_s(a) = (1+s)/((a+s)(a+1+s)) is the conditional
+       law of the next partial quotient in a cylinder with q_{k-1}/q_k = s.  For 0 <= s <= 1, P_s(a) <=
+       2/(a(a+1)), so M(s) <= sum_a 2/(a sqrt(a+1)), the sum that the proof of Lemma 3.2 [lem:mismatch]
        bounds by 4.42 < 4.5 (eq. (denominator-tail)).  The script evaluates M on a grid of s.
     2. Frequency of mismatch.  For Lebesgue-random alpha (partial quotients sampled from the exact
        conditional law) and beta = log10 2, the frequency of ||q_k beta|| < c over all k, and over the
@@ -33,7 +41,7 @@ Runtime
     About 5 to 30 s, depending on the machine.
 
 Dependencies
-    Python 3.8+, mpmath.
+    Python 3.10+, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Seed fixed: random.Random(20261115) inside main().
@@ -43,121 +51,161 @@ References
     The conditional law P_s follows from the measure of cylinder sets (Khinchin 1964, Ch. III).
 
 Notes
-    The printed target 'needed: < 5.657' (= 2^(5/2)) is the threshold of the draft the script was
-    written for (v1_x, session S6).  The current proof of Lemma 3.2 uses the bound 4.5 and
-    4.5/2^(5/2) < 0.8; the printed value 2.72 meets both.
+    The printed supremum, 2.72, is far below the bound 4.5 used in the proof: the proof bounds P_s(a)
+    uniformly in s.
 """
+
+from __future__ import annotations
+
 import math
 import random
-from mpmath import mp, log10, floor as mpfloor
+import sys
+from pathlib import Path
 
-mp.dps = 420
-SC = 10 ** 400
-B = {d: int(mpfloor(log10(d) * SC)) for d in (2, 3, 7)}
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import exit_status, parser
+from benford_rotations.continued import log10_scaled, sample_quotient
+
+__all__ = ["conditional_moment", "main", "mismatch_counts", "phase_norm"]
+
+SEED = 20261115
+SCALE = 10**400  # q_k stays below 10^310 here, so a phase is exact to 90 decimals
+BETA = {d: log10_scaled(d, SCALE) for d in (2, 3, 7)}
+ALPHAS, STEPS = 4000, 200
+LARGE_QUOTIENT = 50
+LEVELS = (0.05, 0.01, 0.002)
+MOMENT_BOUND = 4.5  # eq. (denominator-tail)
 
 
-def M_of_s(s, terms=200000):
-    """M(s) = sum over a >= 1 of sqrt(a+1) P_s(a), with a rigorous tail bound.
+def conditional_moment(s: float, terms: int = 200_000) -> float:
+    """M(s) = sum_a sqrt(a+1) P_s(a), P_s the law of the next partial quotient.
 
     Parameters
     ----------
     s : float
-        Ratio q_{k-1}/q_k in [0, 1] that labels the cylinder.
+        Ratio q_{k-1}/q_k in [0, 1].
     terms : int, optional
-        Number of terms summed exactly (default 200000).
+        Terms summed; the tail is replaced by its upper bound.
 
     Returns
     -------
     float
-        An upper estimate of M(s): the partial sum plus the tail bound 2(1+s)/sqrt(terms).
+        An upper estimate of M(s).
+
+    Raises
+    ------
+    ValueError
+        If ``s`` is outside [0, 1].
+
+    Examples
+    --------
+    >>> conditional_moment(0.0) < 4.5
+    True
+    >>> conditional_moment(1.5)
+    Traceback (most recent call last):
+        ...
+    ValueError: s must lie in [0, 1], got 1.5
     """
-    tot = 0.0
-    for a in range(1, terms):
-        # sqrt(a+1) times the conditional probability P_s(a) of the next partial quotient
-        tot += math.sqrt(a + 1) * (1 + s) / ((a + s) * (a + 1 + s))
-    tot += 2 * (1 + s) / math.sqrt(terms)       # tail bound: sum_{a>=T} a^{-3/2} <= 2/sqrt(T-1)
-    return tot
+    if not 0 <= s <= 1:
+        raise ValueError(f"s must lie in [0, 1], got {s}")
+    total = sum(math.sqrt(a + 1) * (1 + s) / ((a + s) * (a + 1 + s)) for a in range(1, terms))
+    return total + 2 * (1 + s) / math.sqrt(terms)  # tail: sum_{a >= T} a^(-3/2) <= 2/sqrt(T - 1)
 
 
-def sample_a(s, rng):
-    """Sample the next partial quotient from its conditional law P(a >= m) = (1+s)/(m+s).
+def phase_norm(q: int, d: int) -> float:
+    """||q log10 d|| for d = 2, 3 or 7, from 400 decimals of log10 d.
 
     Parameters
     ----------
-    s : float
-        Current ratio q_{k-1}/q_k.
+    q : int
+        Integer below about 10^380.
+    d : int
+        2, 3 or 7.
+
+    Returns
+    -------
+    float
+        Distance to the nearest integer.
+
+    Examples
+    --------
+    >>> round(phase_norm(10, 2), 6)
+    0.0103
+    >>> phase_norm(0, 7)
+    0.0
+    """
+    r = (q * BETA[d]) % SCALE
+    return min(r, SCALE - r) / SCALE
+
+
+def mismatch_counts(c: float, alphas: int, steps: int, rng: random.Random) -> dict[str, int]:
+    """Count the indices k with ||q_k log10 2|| < c along random continued fractions.
+
+    Parameters
+    ----------
+    c : float
+        Threshold in (0, 1/2).
+    alphas, steps : int
+        Number of random alpha and of indices k for each.
     rng : random.Random
         Seeded generator.
 
     Returns
     -------
-    int
-        A partial quotient a >= 1, by inversion of the tail function.
+    dict of str to int
+        ``total`` indices; ``bad`` with a small phase; ``large`` with a_{k+1} >= 50; ``large_bad``
+        with both; ``box`` with small phases for the digits 2, 3 and 7 together.
+
+    Raises
+    ------
+    ValueError
+        If ``c`` is outside (0, 1/2).
+
+    Examples
+    --------
+    >>> out = mismatch_counts(0.05, 20, 50, random.Random(1))
+    >>> out["total"], 0 < out["bad"] < 200
+    (1000, True)
+    >>> mismatch_counts(0.7, 1, 1, random.Random(1))
+    Traceback (most recent call last):
+        ...
+    ValueError: c must lie in (0, 1/2), got 0.7
     """
-    # P(a_{k+1} >= m | cylinder) = (1+s)/(m+s);  invert the tail.
-    u = rng.random()
-    # invert the tail P(a >= m) = (1+s)/(m+s)
-    m = int(((1 + s) / u) - s)                  # largest m with (1+s)/(m+s) >= u
-    return max(1, m)
+    if not 0 < c < 0.5:
+        raise ValueError(f"c must lie in (0, 1/2), got {c}")
+    out = dict.fromkeys(("total", "bad", "large", "large_bad", "box"), 0)
+    for _ in range(alphas):
+        q0, q1 = 0, 1
+        quotient = sample_quotient(0.0, rng)
+        for _ in range(steps):
+            q0, q1 = q1, quotient * q1 + q0
+            quotient = sample_quotient(q0 / q1, rng)  # a_{k+1}, given q_{k-1}/q_k
+            bad = phase_norm(q1, 2) < c  # the event counted in eq. (bad-count)
+            out["total"] += 1
+            out["bad"] += bad
+            if bad and phase_norm(q1, 3) < c and phase_norm(q1, 7) < c:
+                out["box"] += 1
+            if quotient >= LARGE_QUOTIENT:
+                out["large"] += 1
+                out["large_bad"] += bad
+    return out
 
 
-def phase_norm(q, d):
-    """||q log10 d||, computed exactly from the scaled integer B[d].
-
-    Parameters
-    ----------
-    q : int
-        Convergent denominator.
-    d : int
-        Digit 2, 3 or 7.
-
-    Returns
-    -------
-    float
-        Distance from q log10 d to the nearest integer.
-    """
-    # q log10 d mod 1, in units of 10^-400
-    r = (q * B[d]) % SC
-    return min(r, SC - r) / SC
-
-
-def main():
-    """Run parts 1-3 and print the frequencies."""
-    assert M_of_s(0.0) < 4.5, "M(0) must lie below the bound 4.5 of eq. (denominator-tail)"
-    # part 1: the bound behind eq. (denominator-tail) in the proof of Lemma 3.2
-    print("1. sup_s M(s):", max(round(M_of_s(i / 20), 4) for i in range(21)),
-          " (needed: < 5.657)")
-
-    rng = random.Random(20261115)
-    n_alpha, K = 4000, 200
-    for c in (0.05, 0.01, 0.002):
-        tot = bad = big = bigbad = box = 0
-        for _ in range(n_alpha):
-            q0, q1 = 0, 1
-            # first partial quotient a_1 from the law with s = q_{-1}/q_0 = 0
-            a_next = sample_a(0.0, rng)
-            for k in range(1, K + 1):
-                # q_k = a_k q_{k-1} + q_{k-2}
-                q0, q1 = q1, a_next * q1 + q0
-                s = q0 / q1
-                a_next = sample_a(s, rng)       # this is a_{k+1}
-                nrm = phase_norm(q1, 2)
-                tot += 1
-                # a bad index: ||q_k beta|| < c (the event counted in eq. (bad-count))
-                if nrm < c:
-                    bad += 1
-                    # part 3: the joint box for d = 2, 3, 7
-                    if phase_norm(q1, 3) < c and phase_norm(q1, 7) < c:
-                        box += 1
-                # the same frequency restricted to large next quotients a_{k+1} >= 50
-                if a_next >= 50:
-                    big += 1
-                    if nrm < c:
-                        bigbad += 1
-        print(f"2. c = {c}: freq(||q_k b||<c) = {bad / tot:.5f} (2c = {2 * c});"
-              f" among a_(k+1)>=50: {bigbad / max(big, 1):.5f} ({big} indices)")
-        print(f"3. c = {c}: joint box frequency = {box / tot:.2e} ((2c)^3 = {(2 * c) ** 3:.2e})")
+def main(argv: list[str] | None = None) -> int:
+    """Print the constant and the frequencies; exit 1 if M(0) reaches 4.5."""
+    parser(__doc__).parse_args(argv)
+    moments = [conditional_moment(i / 20) for i in range(21)]
+    print("1. sup_s M(s):", max(round(m, 4) for m in moments), " (needed: < 4.5)")
+    rng = random.Random(SEED)
+    for c in LEVELS:
+        n = mismatch_counts(c, ALPHAS, STEPS, rng)
+        print(f"2. c = {c}: freq(||q_k b||<c) = {n['bad'] / n['total']:.5f} (2c = {2 * c}) "
+              f"over {n['total']} indices; "
+              f"among a_(k+1)>=50: {n['large_bad'] / max(n['large'], 1):.5f} ({n['large']} indices)")
+        print(f"3. c = {c}: joint box frequency = {n['box'] / n['total']:.2e} ((2c)^3 = {(2 * c) ** 3:.2e})")
+    return exit_status(max(moments) < MOMENT_BOUND)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

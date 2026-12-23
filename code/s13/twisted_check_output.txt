@@ -1,4 +1,15 @@
+1. C_N by direct summation, N = 200000, 600 random alpha
 beta = 0: median |C_N|/ln N = 1.0849; upper quartile / median = 2.53
 beta = log10 2: median |C_N|/ln N = 0.4964; upper quartile / median = 2.22
 beta = log10 3: median |C_N|/ln N = 0.4984; upper quartile / median = 2.22
-predictions: beta = 0 -> 1 (BFH Thm 1); beta irrational -> 2/(3 sqrt 3) = 0.3849 ; Cauchy UQ/median = 2.41
+limits: 1 for beta = 0 and 2/(3 sqrt 3) = 0.3849 for beta irrational; ln N = 12.2 is too small to see them
+2. the exact averaged sum at N = 10^e, 10000 random alpha
+beta = 0, N = 1e18: median 0.9461 +/- 0.0157 (limit 1.0000); upper quartile / median = 2.32 (limit 2.41)
+beta = 0, N = 1e60: median 0.9969 +/- 0.0157 (limit 1.0000); upper quartile / median = 2.31 (limit 2.41)
+beta = 0, N = 1e150: median 0.9949 +/- 0.0157 (limit 1.0000); upper quartile / median = 2.41 (limit 2.41)
+beta = log10 2, N = 1e18: median 0.4018 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.27 (limit 2.41)
+beta = log10 2, N = 1e60: median 0.3891 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.27 (limit 2.41)
+beta = log10 2, N = 1e150: median 0.3928 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.39 (limit 2.41)
+beta = log10 7, N = 1e18: median 0.3986 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.31 (limit 2.41)
+beta = log10 7, N = 1e60: median 0.3929 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.29 (limit 2.41)
+beta = log10 7, N = 1e150: median 0.3916 +/- 0.0060 (limit 0.3849); upper quartile / median = 2.32 (limit 2.41)

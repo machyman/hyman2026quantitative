@@ -62,7 +62,7 @@ A. annealed: alpha uniform, N uniform on {1..M}
    1e18   digit 7     0.1085      2.253          +0.0012
    1e18   digit 8     0.1075      2.247          +0.0002
    1e18   digit 9     0.1476      2.372          -0.0053
-   reference: Cauchy scale for the sawtooth 1/(3 pi sqrt 3) = 0.0613; Cauchy q75/median of |X| = 2.414
+   reference: this raw sum from x = 0 has Cauchy scale 1/(2 pi) = 0.1592 (centred sums: 1/(3 pi sqrt 3) = 0.0613); Cauchy q75/median of |X| = 2.414
 
 A2. annealed sawtooth with a fixed generic starting point x = {sqrt 2} (Dolgopyat-Sarig setting)
    1e6    median|X| 0.0892  q75/median 2.104  median +0.0034

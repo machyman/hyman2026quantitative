@@ -7,4 +7,4 @@ beta=log10 3: n=242281 expected total=242645.2  chi2 vs exact finite-N measure=3
 beta=log10 7: n=242281 expected total=242645.2  chi2 vs exact finite-N measure=16.2  chi2 vs uniform=30.1  (20 bins)
     h=1: per-sample sum of e(h v): observed -0.0070-0.0118i   exact prediction -0.0251-0.0071i   (s.e. about 0.0174 per component)
     h=2: per-sample sum of e(h v): observed -0.0097-0.0052i   exact prediction -0.0041+0.0116i   (s.e. about 0.0174 per component)
-negative control beta=1/4: observed class counts [40217, 80629, 40753, 80682]  exact-measure prediction [np.float64(40445.7), np.float64(80631.1), np.float64(40689.7), np.float64(80878.7)]  chi2 vs prediction=1.9  chi2 vs uniform=26643.7
+negative control beta=1/4: observed class counts [40217, 80629, 40753, 80682]  exact-measure prediction [40445.7, 80631.1, 40689.7, 80878.7]  chi2 vs prediction=1.9  chi2 vs uniform=26643.7

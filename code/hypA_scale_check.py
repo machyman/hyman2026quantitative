@@ -1,9 +1,16 @@
-"""hypA_scale_check.py -- scale check that ruled out Hypothesis (A) (historical; not used by v2_5_5).
+"""hypA_scale_check.py -- scale check that ruled out Hypothesis (A) (historical; not used by v2_5_7).
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    None in v2_5_5.  Hypothesis (A), a coupling of Delta_N(d) with a Brownian motion, was withdrawn
-    (rulings R6 and R11).  The check is consistent with Proposition 5.1 (the deviations are
-    logarithmic in size, not diffusive).
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    None in v2_5_7.  Hypothesis (A), a coupling of Delta_N(d) with a Brownian motion, was withdrawn
+    (rulings R6 and R11).  The check is consistent with Proposition 5.1 [prop:fluct-upper] (the
+    deviations are logarithmic in size, not diffusive).
 
 Method
     Hypothesis (A) coupled Delta_N(d) = #{n <= N : {n alpha} in I_d} - N p_d to a Brownian motion with
@@ -24,7 +31,7 @@ Runtime
     Under 1 s.
 
 Dependencies
-    Python 3.8+, NumPy.
+    Python 3.10+, NumPy; the package benford_rotations in code/.
 
 Reproducibility
     Seed fixed: numpy default_rng(seed), 20261112 by default.
@@ -35,36 +42,87 @@ References
         circle rotations. Asterisque 415.
 
 Notes
-    Kept as the record of run finding RUN-6, which led to the withdrawal.
+    Kept as the record of the check that led to the withdrawal.
 """
+
+from __future__ import annotations
+
 import sys
+from pathlib import Path
+
 import numpy as np
 
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 1_000_000
-seed = int(sys.argv[2]) if len(sys.argv) > 2 else 20261112
-assert N >= 100, "N must be at least 100"
-rng = np.random.default_rng(seed)
-lo, hi = 0.0, np.log10(2.0)            # Benford digit 1: I_1 = [0, log10 2)
-# p_1 = log10 2, the Benford probability of digit 1
-p1 = hi - lo
-n = np.arange(1, N + 1, dtype=np.float64)
-checkpoints = [10**k for k in range(2, int(np.log10(N)) + 1)]
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
 
-print(f"N = {N}, seed = {seed}, digit d = 1, p_1 = {p1:.6f}, sigma_1 = {np.sqrt(p1 * (1 - p1)):.4f}")
-print("source          max_{N'<=N} |Delta|   |Delta_N|/sqrt(N) at checkpoints " + " ".join(f"1e{len(str(c)) - 1}" for c in checkpoints))
-for k in range(5):
-    alpha = rng.random()
-    x = n * alpha
-    x -= np.floor(x)
-    # Delta_N for the rotation: cumulative count minus N p_1
-    delta = np.cumsum(((x >= lo) & (x < hi)).astype(np.float64) - p1)
-    ratios = " ".join(f"{abs(delta[c - 1]) / np.sqrt(c):6.4f}" for c in checkpoints)
-    print(f"rotation a={alpha:.6f}  {np.max(np.abs(delta)):10.2f}          {ratios}")
-for k in range(3):
-    u = rng.random(N)
-    # Delta_N for i.i.d. uniform points: of order sqrt N
-    delta = np.cumsum(((u >= lo) & (u < hi)).astype(np.float64) - p1)
-    ratios = " ".join(f"{abs(delta[c - 1]) / np.sqrt(c):6.4f}" for c in checkpoints)
-    print(f"i.i.d. sample {k}    {np.max(np.abs(delta)):10.2f}          {ratios}")
-# (log N)^3 against sqrt N: the scales that separate Proposition 5.1 from a Brownian coupling
-print(f"(log N)^3 at N = {N}: {np.log(N) ** 3:.1f};  sqrt(N) = {np.sqrt(N):.1f}")
+from benford_rotations.cli import at_least, parser
+
+__all__ = ["counting_deviation", "main"]
+
+SEED = 20261112
+P1 = np.log10(2.0)  # Benford probability of digit 1, I_1 = [0, log10 2)
+ROTATIONS, IID_SAMPLES = 5, 3
+
+
+def counting_deviation(points: np.ndarray) -> np.ndarray:
+    """Delta_n = #{k <= n : x_k < log10 2} - n log10 2 for n = 1..N.
+
+    Parameters
+    ----------
+    points : numpy.ndarray
+        Points x_1, ..., x_N in [0, 1).
+
+    Returns
+    -------
+    numpy.ndarray
+        The N running deviations.
+
+    Raises
+    ------
+    ValueError
+        If there are no points.
+
+    Examples
+    --------
+    >>> [round(float(x), 5) for x in counting_deviation(np.array([0.1, 0.9]))]
+    [0.69897, 0.39794]
+    >>> counting_deviation(np.array([]))
+    Traceback (most recent call last):
+        ...
+    ValueError: need at least one point
+    """
+    if len(points) == 0:
+        raise ValueError("need at least one point")
+    return np.cumsum((points < P1).astype(np.float64) - P1)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print |Delta_n|/sqrt(n) for rotations and for i.i.d. points; see the header."""
+    p = parser(__doc__)
+    p.add_argument("n", nargs="?", type=at_least(100), default=1_000_000)
+    p.add_argument("seed", nargs="?", type=at_least(0), default=SEED)
+    args = p.parse_args(argv)
+    rng = np.random.default_rng(args.seed)
+    index = np.arange(1, args.n + 1, dtype=np.float64)
+    checkpoints = [10**k for k in range(2, len(str(args.n)))]
+    print(f"N = {args.n}, seed = {args.seed}, digit d = 1, p_1 = {P1:.6f}, sigma_1 = {np.sqrt(P1 * (1 - P1)):.4f}")
+    print("source          max_{N'<=N} |Delta|   |Delta_N|/sqrt(N) at checkpoints "
+          + " ".join(f"1e{len(str(c)) - 1}" for c in checkpoints))
+
+    def row(points: np.ndarray) -> str:
+        delta = counting_deviation(points)
+        ratios = " ".join(f"{abs(delta[c - 1]) / np.sqrt(c):6.4f}" for c in checkpoints)
+        return f"{np.max(np.abs(delta)):10.2f}          {ratios}"
+
+    for _ in range(ROTATIONS):
+        alpha = rng.random()
+        x = index * alpha
+        print(f"rotation a={alpha:.6f}  {row(x - np.floor(x))}")
+    for k in range(IID_SAMPLES):  # independent points: deviations of order sqrt N
+        print(f"i.i.d. sample {k}    {row(rng.random(args.n))}")
+    # the two scales that separate Proposition 5.1 [prop:fluct-upper] from a Brownian coupling
+    print(f"(log N)^3 at N = {args.n}: {np.log(args.n) ** 3:.1f};  sqrt(N) = {np.sqrt(args.n):.1f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

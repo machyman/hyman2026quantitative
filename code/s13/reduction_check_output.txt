@@ -1,5 +1,5 @@
-median |M/lnN| = 0.13665636497646927
-median |M/lnN - (-cot/2pi)/lnN| = 0.012405911118905516  90th pct = 0.18518510125850365
+median |M/lnN| = 0.136656
+median |M/lnN - (-cot/2pi)/lnN| = 0.012406  90th pct = 0.185185
 alpha=0.737035  M/lnN=-0.0192  -cotsum/(2pi lnN)= 0.0008
 alpha=0.149835  M/lnN= 0.0791  -cotsum/(2pi lnN)= 0.0558
 alpha=0.833429  M/lnN=-1.7956  -cotsum/(2pi lnN)=-1.7821

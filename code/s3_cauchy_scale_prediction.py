@@ -1,8 +1,16 @@
 """s3_cauchy_scale_prediction.py -- annealed Cauchy scales predicted by the resonance heuristic.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Theorem 5.6 and Table 1 (the row rho_d: 0.1592, 0.1061, 0.0981), Corollary 5.7 (scale 1/(2 pi)
-    from x = 0) and Lemma 5.8.  The script is the Monte Carlo prediction that preceded the proofs.
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Theorem 5.6 [thm:annealed] and Table 1 [tab:annealed] (the row rho_d: 0.1592, 0.1061, 0.0981),
+    Corollary 5.7 [cor:onestart] (scale 1/(2 pi) from x = 0) and Lemma 5.8 [lem:amplitude].  The script
+    is the Monte Carlo prediction that preceded the proofs.
 
 Method
     Resonance heuristic (after Dolgopyat and Sarig 2020): near a resonance q (||q alpha|| small) the
@@ -15,7 +23,7 @@ Method
     Monte Carlo over theta and the q-phases, 2,000,000 samples per case.
 
 Usage
-    python3 -I s3_cauchy_scale_prediction.py
+    python3 -I s3_cauchy_scale_prediction.py [samples]     default 2000000 draws per scale
 
 Output
     rho for the sawtooth (x = 0, generic x, and the centred value of Dolgopyat and Sarig), for the nine
@@ -25,7 +33,7 @@ Runtime
     About 30 s.
 
 Dependencies
-    Python 3.8+ (standard library only).
+    Python 3.10+ (standard library only); the package benford_rotations in code/.
 
 Reproducibility
     Seed fixed: random.Random(7).
@@ -33,100 +41,163 @@ Reproducibility
 References
     Dolgopyat and Sarig (2020). Quenched and annealed temporal limit theorems for
         circle rotations. Asterisque 415.
-
-Notes
-    Written in session S3, before Theorem 5.6 was proved.
 """
-import math, random
-rng = random.Random(7)
-# Theta(y) = ({y}^2 - {y} + 1/6)/2, the function of Dolgopyat and Sarig (2020, (2.4))
-T = lambda y: ((y % 1) ** 2 - (y % 1) + 1 / 6) / 2
-# rho = (6/pi) E|A|: the factor of Theorem 5.6
-c_pi = 6 / math.pi
-assert abs(T(0.0) - 1 / 12) < 1e-15, "Theta(0) must equal 1/12"
-K = 2_000_000
-def est(fn):
-    """Monte Carlo estimate of (6/pi) E|A| over K samples.
+
+from __future__ import annotations
+
+import math
+import random
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves this folder out
+
+from benford_rotations.cli import at_least, parser
+
+__all__ = ["cauchy_scale", "digit_term", "main", "theta"]
+
+SEED = 7
+SAMPLES = 2_000_000
+RHO_FACTOR = 6 / math.pi  # rho = (6/pi) E|A|, Theorem 5.6 [thm:annealed]
+
+
+def theta(y: float) -> float:
+    """Theta(y) = ({y}^2 - {y} + 1/6)/2 for one float (Dolgopyat and Sarig 2020, (2.4)).
+
+    A scalar version of ``benford_rotations.amplitude.theta``: this program draws one sample at a
+    time, where a NumPy call per draw would be ten times slower.
 
     Parameters
     ----------
-    fn : callable
-        Draws one sample of the amplitude A.
+    y : float
+        Real argument.
 
     Returns
     -------
     float
-        The estimated Cauchy scale rho.
+        Theta(y).
+
+    Examples
+    --------
+    >>> abs(theta(0.0) - 1 / 12) < 1e-15
+    True
+    >>> round(theta(1.5), 6)
+    -0.041667
     """
-    # Monte Carlo mean of |A| over K samples, times 6/pi (Theorem 5.6)
-    return c_pi * sum(abs(fn()) for _ in range(K)) / K
-print("sawtooth, x = 0       :", round(est(lambda: (lambda th: T(th) - T(0))(rng.random())), 4), " exact 1/(2 pi) =", round(1 / (2 * math.pi), 4))
-print("sawtooth, generic x   :", round(est(lambda: (lambda th, u: T(u + th) - T(u))(rng.random(), rng.random())), 4), " (uncentred)")
-print("sawtooth, DS centred  :", round(1 / (3 * math.pi * math.sqrt(3)), 4), " (Dolgopyat-Sarig rho_2)")
-# phases: s = q log10 2, t = q log10 3, w = q log10 7, independent uniform
-def phases():
-    """Random phases q log10 d mod 1 for d = 1..10, with their rational relations.
+    f = y % 1
+    return (f**2 - f + 1 / 6) / 2
+
+
+def cauchy_scale(draw: Callable[[], float], samples: int = SAMPLES) -> float:
+    """Monte Carlo value of (6/pi) E|A|.
+
+    Parameters
+    ----------
+    draw : callable
+        Returns one draw of the amplitude A.
+    samples : int, optional
+        Number of draws.
 
     Returns
     -------
-    dict
-        d -> phase; s, t, w = q log10 2, q log10 3, q log10 7 are independent uniform.
+    float
+        The estimate.
+
+    Raises
+    ------
+    ValueError
+        If ``samples`` is less than 1.
+
+    Examples
+    --------
+    >>> round(cauchy_scale(lambda: math.pi / 6, 10), 6)
+    1.0
+    >>> cauchy_scale(lambda: 1.0, 0)
+    Traceback (most recent call last):
+        ...
+    ValueError: samples must be at least 1, got 0
     """
-    s, t, w = rng.random(), rng.random(), rng.random()
-    # log10 4 = 2 log10 2, log10 5 = 1 - log10 2, log10 6, 8, 9 likewise: the rational relations
-    L = {1: 0.0, 2: s, 3: t, 4: 2 * s, 5: -s, 6: s + t, 7: w, 8: 3 * s, 9: 2 * t, 10: 0.0}
-    return L
-def digit(d):
-    """Sampler of the amplitude A_d of digit d, from x = 0.
+    if samples < 1:
+        raise ValueError(f"samples must be at least 1, got {samples}")
+    return RHO_FACTOR * sum(abs(draw()) for _ in range(samples)) / samples
+
+
+def digit_term(d: int, rng: random.Random, centred: bool = False) -> Callable[[], float]:
+    """Sampler of the amplitude of the digit-d interval.
 
     Parameters
     ----------
     d : int
         Digit 1..9.
+    rng : random.Random
+        Seeded generator.
+    centred : bool, optional
+        Drop the terms Theta(-u): the statistic centred by its average over n <= N.
 
     Returns
     -------
     callable
-        A function with no arguments that returns one sample of A_d.
+        Returns one draw of A.
+
+    Raises
+    ------
+    ValueError
+        If ``d`` is outside 1..9.
+
+    Examples
+    --------
+    >>> draw = digit_term(1, random.Random(1))
+    >>> abs(draw()) <= 1 / 4
+    True
+    >>> digit_term(10, random.Random(1))
+    Traceback (most recent call last):
+        ...
+    ValueError: digit must lie in 1..9, got 10
     """
-    def f():
-        """One sample of A_d = Theta(th - u1) - Theta(-u1) - Theta(th - u2) + Theta(-u2).
+    if not 1 <= d <= 9:
+        raise ValueError(f"digit must lie in 1..9, got {d}")
 
-        Returns
-        -------
-        float
-            The sample.
-        """
-        L = phases(); th = rng.random(); u1, u2 = L[d], L[d + 1]
-        return T(th - u1) - T(-u1) - T(th - u2) + T(-u2)
-    return f
-for d in range(1, 10):
-    print(f"digit {d}               :", round(est(digit(d)), 4))
-print("centred digit statistic (subtract the average over n <= N, as in Dolgopyat-Sarig):")
-def digit_c(d):
-    """Sampler of the centred amplitude of digit d (the average over n <= N removed).
+    def draw() -> float:
+        # phases of log10 2, 3, 7; those of 4, 5, 6, 8, 9 follow from the integer relations
+        s, t, w = rng.random(), rng.random(), rng.random()
+        phase = (0.0, s, t, 2 * s, -s, s + t, w, 3 * s, 2 * t, 0.0)
+        th = rng.random()
+        u1, u2 = phase[d - 1], phase[d]
+        if centred:
+            return theta(th - u1) - theta(th - u2)
+        return theta(th - u1) - theta(-u1) - theta(th - u2) + theta(-u2)
 
-    Parameters
-    ----------
-    d : int
-        Digit 1..9.
+    return draw
 
-    Returns
-    -------
-    callable
-        A function with no arguments that returns one sample.
-    """
-    def f():
-        """One sample of the centred amplitude Theta(th - u1) - Theta(th - u2).
 
-        Returns
-        -------
-        float
-            The sample.
-        """
-        L = phases(); th = rng.random(); u1, u2 = L[d], L[d + 1]
-        return T(th - u1) - T(th - u2)
-    return f
-for d in range(1, 10):
-    print(f"digit {d} (centred)      :", round(est(digit_c(d)), 4))
-print("check: centred sawtooth A = Theta(u + theta), E|Theta| = 1/(18 sqrt 3):", round(est(lambda: T(rng.random())), 4))
+def main(argv: list[str] | None = None) -> int:
+    """Print the predicted scales; see the header."""
+    p = parser(__doc__)
+    p.add_argument("samples", nargs="?", type=at_least(1), default=SAMPLES)
+    args = p.parse_args(argv)
+    rng = random.Random(SEED)
+
+    def scale(draw: Callable[[], float]) -> float:
+        return round(cauchy_scale(draw, args.samples), 4)
+
+    def generic_start() -> float:
+        th, u = rng.random(), rng.random()
+        return theta(u + th) - theta(u)
+
+    print("sawtooth, x = 0       :", scale(lambda: theta(rng.random()) - theta(0)),
+          " exact 1/(2 pi) =", round(1 / (2 * math.pi), 4))
+    print("sawtooth, generic x   :", scale(generic_start), " (uncentred)")
+    print("sawtooth, DS centred  :", round(1 / (3 * math.pi * math.sqrt(3)), 4), " (Dolgopyat-Sarig rho_2)")
+    for d in range(1, 10):
+        print(f"digit {d}               :", scale(digit_term(d, rng)))
+    print("centred digit statistic (subtract the average over n <= N, as in Dolgopyat-Sarig):")
+    for d in range(1, 10):
+        print(f"digit {d} (centred)      :", scale(digit_term(d, rng, centred=True)))
+    print("check: centred sawtooth A = Theta(u + theta), E|Theta| = 1/(18 sqrt 3):",
+          scale(lambda: theta(rng.random())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

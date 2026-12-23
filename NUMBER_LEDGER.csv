@@ -1,0 +1,127 @@
+id,printed_value,where_printed,tex_label,producer,tolerance,asserted,status,computed_value,note,log,pattern,plain_value
+L001,q_k = 89,Figure 1,fig:trapping,code/s21/fig_trapping.py,exact,yes,match,89,,code/s21/fig_trapping_output.txt,q_k=(\d+),89
+L002,q_{k+1} = 5372,Figure 1,fig:trapping,code/s21/fig_trapping.py,exact,yes,match,5372,,code/s21/fig_trapping_output.txt,q_k\+1=(\d+),5372
+L003,m_0 q_k = 1068,Figure 1,fig:trapping,code/s21/fig_trapping.py,exact,yes,match,1068,,code/s21/fig_trapping_output.txt, X=(\d+),1068
+L004,4.42,"proof of Lemma 3.2, after Eq. 6",eq:denominator-tail,code/s8_vee_constants.py,derived,yes,match,4.3680189,upper bound for the sum,,,
+L005,1.577,"proof of Lemma 3.2, after Eq. 6",eq:denominator-tail,code/s8_vee_constants.py,ceil:3,yes,match,1.5763576,"upper bound, rounded up",code/s8_vee_constants_output.txt,sum_\{a<=10\} .*? = ([\d.]+),1.577
+L006,0.633,"proof of Lemma 3.2, after Eq. 6",eq:denominator-tail,code/s8_vee_constants.py,ceil:3,yes,match,0.63245553,"upper bound, rounded up",code/s8_vee_constants_output.txt,int_10\^inf .*? = ([\d.]+),0.633
+L007,"1,724,530",proof of Theorem 3.1,thm:zero-one,code/s18/check_cg.py,exact,yes,match,1724530,,code/s18/check_cg_output.txt,N checked (\d+) failures 0,1724530
+L008,"1,949,796",proof of Theorem 3.1,thm:zero-one,code/s21/check_windows.py,derived,yes,match,1949796,sum over the two windows,,,
+L009,0.0989,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.09889,frequency at c = 0.05; random.Random(20261115),code/s6_mismatch_frequency_output.txt,c = 0\.05: freq\(\|\|q_k b\|\|<c\) = ([\d.]+),0.0989
+L010,0.1000,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.10003,"among a_(k+1) >= 50, c = 0.05",code/s6_mismatch_frequency_output.txt,c = 0\.05: freq.*?>=50: ([\d.]+),0.1000
+L011,0.0196,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.01957,frequency at c = 0.01; random.Random(20261115),code/s6_mismatch_frequency_output.txt,c = 0\.01: freq\(\|\|q_k b\|\|<c\) = ([\d.]+),0.0196
+L012,0.0212,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.02123,"among a_(k+1) >= 50, c = 0.01",code/s6_mismatch_frequency_output.txt,c = 0\.01: freq.*?>=50: ([\d.]+),0.0212
+L013,0.0040,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.00403,frequency at c = 0.002; random.Random(20261115),code/s6_mismatch_frequency_output.txt,c = 0\.002: freq\(\|\|q_k b\|\|<c\) = ([\d.]+),0.0040
+L014,0.0040,Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,dp:4,yes,match,0.00398,"among a_(k+1) >= 50, c = 0.002",code/s6_mismatch_frequency_output.txt,c = 0\.002: freq.*?>=50: ([\d.]+),0.0040
+L015,"800,000",Remark 3.4,rem:zero-one-scope,code/s6_mismatch_frequency.py,exact,yes,match,800000,,code/s6_mismatch_frequency_output.txt,over (\d+) indices,800000
+L016,451,Remark 3.4,rem:zero-one-scope,code/s6_cluster_lemma_check.py,exact,yes,match,451,,code/s6_cluster_lemma_check_output.txt,identities checked: (\d+); failures: 0,451
+L017,"8,434",Remark 3.4,rem:zero-one-scope,code/s11_window_control.py,exact,yes,match,8434,,code/s11_window_control_output.txt,(\d+) window points checked,8434
+L018,0.0980603,after Lemma 5.8,lem:amplitude,code/c56_rho4_exact.py,dp:7,yes,match,0.0980602667345,exact value 4 ln 2/(9 pi) by computer algebra,code/c56_rho4_exact_out.txt,rho_4 = .* = ([\d.]+),0.0980603
+L019,row rho_d (9 values),Table 1,tab:annealed,code/c56_rho4_exact.py,derived,yes,match,0.159155; 0.106103; 0.098060,"closed forms 1/(2 pi), 1/(3 pi), 4 ln 2/(9 pi) (benford_rotations.amplitude.DIGIT_SCALES)",,,
+L020,0.1533,"M = 10^12, d = 1; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1533,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 1\s+([\d.]+),0.1533
+L021,0.1127,"M = 10^12, d = 2; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1127,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 2\s+([\d.]+),0.1127
+L022,0.1120,"M = 10^12, d = 3; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1120,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 3\s+([\d.]+),0.1120
+L023,0.1037,"M = 10^12, d = 4; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1037,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 4\s+([\d.]+),0.1037
+L024,0.1105,"M = 10^12, d = 5; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1105,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 5\s+([\d.]+),0.1105
+L025,0.1100,"M = 10^12, d = 6; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1100,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 6\s+([\d.]+),0.1100
+L026,0.1076,"M = 10^12, d = 7; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1076,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 7\s+([\d.]+),0.1076
+L027,0.1093,"M = 10^12, d = 8; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1093,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 8\s+([\d.]+),0.1093
+L028,0.1446,"M = 10^12, d = 9; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1446,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e12\s+digit 9\s+([\d.]+),0.1446
+L029,0.1549,"M = 10^18, d = 1; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1549,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 1\s+([\d.]+),0.1549
+L030,0.1104,"M = 10^18, d = 2; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1104,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 2\s+([\d.]+),0.1104
+L031,0.1092,"M = 10^18, d = 3; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1092,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 3\s+([\d.]+),0.1092
+L032,0.0999,"M = 10^18, d = 4; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.0999,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 4\s+([\d.]+),0.0999
+L033,0.1082,"M = 10^18, d = 5; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1082,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 5\s+([\d.]+),0.1082
+L034,0.1090,"M = 10^18, d = 6; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1090,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 6\s+([\d.]+),0.1090
+L035,0.1085,"M = 10^18, d = 7; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1085,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 7\s+([\d.]+),0.1085
+L036,0.1075,"M = 10^18, d = 8; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1075,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 8\s+([\d.]+),0.1075
+L037,0.1476,"M = 10^18, d = 9; Table 1",tab:annealed,code/s3_temporal_laws.py,dp:4,yes,match,0.1476,"random.Random(20261112), 40,000 pairs",code/s3_temporal_laws_output.txt,1e18\s+digit 9\s+([\d.]+),0.1476
+L038,0.1561,"M = 10^100, d = 1; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1561,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  1\s+([\d.]+),0.1561
+L039,0.1068,"M = 10^100, d = 2; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1068,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  2\s+([\d.]+),0.1068
+L040,0.1071,"M = 10^100, d = 3; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1071,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  3\s+([\d.]+),0.1071
+L041,0.0982,"M = 10^100, d = 4; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.0982,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  4\s+([\d.]+),0.0982
+L042,0.1071,"M = 10^100, d = 5; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1071,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  5\s+([\d.]+),0.1071
+L043,0.1057,"M = 10^100, d = 6; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1057,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  6\s+([\d.]+),0.1057
+L044,0.1066,"M = 10^100, d = 7; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1066,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  7\s+([\d.]+),0.1066
+L045,0.1063,"M = 10^100, d = 8; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1063,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  8\s+([\d.]+),0.1063
+L046,0.1555,"M = 10^100, d = 9; Table 1",tab:annealed,code/table1_m100.py,exact,yes,match,0.1555,"random.Random(20261222), 40,000 pairs",code/table1_m100_output.txt,(?m)^  9\s+([\d.]+),0.1555
+L047,2.38 to 2.43,text before Table 1,tab:annealed,code/table1_m100.py,derived,yes,match,2.379 to 2.432,range of q75/median over the nine digits at 10^100,,,
+L048,2.3 percent,text before Table 1,tab:annealed,code/table1_m100.py,exact,yes,match,2.3,,code/table1_m100_output.txt,largest deviation ([\d.]+)% \(digit 9\),2.3
+L049,less than 1 percent for 2 <= d <= 8,text before Table 1,tab:annealed,code/table1_m100.py,derived,yes,match,at most 0.9,,,,
+L050,8 percent; 2.5 percent,"Introduction, Section 1",sec:intro,code/s15_recompute_constants.py,derived,yes,match,7.3; 2.3,largest deviations at 10^18 and 10^100,,,
+L051,0.075,M = 10^100; text before Table 1,tab:annealed,code/table1_m100.py,dp:3,yes,match,0.0747,quartile of N MAD(N)/log M,code/table1_m100_output.txt,"quartiles (?:[\d.]+, ){0}([\d.]+)",0.075
+L052,0.132,M = 10^100; text before Table 1,tab:annealed,code/table1_m100.py,dp:3,yes,match,0.1317,quartile of N MAD(N)/log M,code/table1_m100_output.txt,"quartiles (?:[\d.]+, ){1}([\d.]+)",0.132
+L053,0.289,M = 10^100; text before Table 1,tab:annealed,code/table1_m100.py,dp:3,yes,match,0.2894,quartile of N MAD(N)/log M,code/table1_m100_output.txt,"quartiles (?:[\d.]+, ){2}([\d.]+)",0.289
+L054,2.24 to 2.37,text before Table 1,tab:annealed,code/s3_temporal_laws.py,derived,yes,match,2.239 to 2.372,range of q75/median over the nine digits at 1e18,,,
+L055,2.41,text before Table 1,tab:annealed,code/s15_recompute_constants.py,dp:2,yes,match,2.4142,,code/s15_recompute_constants_output.txt,Cauchy: ([\d.]+),2.41
+L056,1.71,text before Table 1,tab:annealed,code/s15_recompute_constants.py,dp:2,yes,match,1.7055,,code/s15_recompute_constants_output.txt,Gaussian: ([\d.]+),1.71
+L057,7.3 percent,text before Table 1,tab:annealed,code/s15_recompute_constants.py,exact,yes,match,7.3,,code/s15_recompute_constants_output.txt,max \|dev\| = ([\d.]+)%,7.3
+L058,seven of the digits,text before Table 1,tab:annealed,code/s15_recompute_constants.py,exact,yes,match,7,,code/s15_recompute_constants_output.txt,digits within 3%: (\d),7
+L059,0.0008 to 0.0013,"Table caption, 1",tab:annealed,code/s15_recompute_constants.py,derived,yes,match,0.000770 to 0.001250,pi rho_d/(2 sqrt(40000)),,,
+L060,0.074,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.0736,"quartile of the limit law; numpy default_rng(20261112), 20,000 samples",code/s4_e1_benford_stable_law_output.txt,"MAD\* = .*?= (?:[\d.]+, ){0}([\d.]+)",0.074
+L061,0.078,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.0778,quartile of the simulation at 1e18; random.Random(5),code/s4_e1_benford_stable_law_output.txt,"M = 1e18: .*?= (?:[\d.]+, ){0}([\d.]+)",0.078
+L062,0.133,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.1325,"quartile of the limit law; numpy default_rng(20261112), 20,000 samples",code/s4_e1_benford_stable_law_output.txt,"MAD\* = .*?= (?:[\d.]+, ){1}([\d.]+)",0.133
+L063,0.132,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.1317,quartile of the simulation at 1e18; random.Random(5),code/s4_e1_benford_stable_law_output.txt,"M = 1e18: .*?= (?:[\d.]+, ){1}([\d.]+)",0.132
+L064,0.290,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.2897,"quartile of the limit law; numpy default_rng(20261112), 20,000 samples",code/s4_e1_benford_stable_law_output.txt,"MAD\* = .*?= (?:[\d.]+, ){2}([\d.]+)",0.290
+L065,0.275,text before Table 1,tab:annealed,code/s4_e1_benford_stable_law.py,dp:3,yes,match,0.2747,quartile of the simulation at 1e18; random.Random(5),code/s4_e1_benford_stable_law_output.txt,"M = 1e18: .*?= (?:[\d.]+, ){2}([\d.]+)",0.275
+L066,117 checks,"SI end of S1, on Lemma S1.2",SI:lem:S-lattice,code/s13/lemmaA_exact.py,derived,yes,match,"117 ok, 0 failed",92 in lemmaA_exact.log and 25 in lemmaA_refined.log,,,
+L067,0.875280,"SI end of S1, on Lemma S1.4",SI:lem:S-first-moment,code/s13/first_moment.py,exact,yes,match,0.875280,,code/s13/first_moment.log,grid 200000\): ([\d.]+),0.875280
+L068,0.875406,"SI end of S1, on Lemma S1.4",SI:lem:S-first-moment,code/s13/first_moment.py,exact,yes,match,0.875406,,code/s13/first_moment.log,thr/q\^2 = ([\d.]+),0.875406
+L069,"242,281","SI end of S1, on Theorem S1.1",SI:thm:S-chain,code/s13/mc_marks.py,exact,yes,match,242281,random.Random(20261120),code/s13/mc_marks.log,resonances=(\d+),242281
+L070,0.0513442356,SI Section S3.9,SI:ab-sec:const,code/c56_rho4_exact.py,dp:10,yes,match,0.0513442355970330,,code/c56_rho4_exact_out.txt,27 = ([\d.]+),0.0513442356
+L071,0.0980602667,SI Section S3.9,SI:ab-sec:const,code/c56_rho4_exact.py,dp:10,yes,match,0.0980602667345,,code/c56_rho4_exact_out.txt,rho_4 = .* = ([\d.]+),0.0980602667
+L072,3.53,SI after Proposition S4.1,SI:prop:S-quadratic,code/powers7_lattice_q6.py,ceil:2,yes,match,3.52078,"upper bound, rounded up",code/powers7_lattice_q6_output.txt,M=1: ([\d.]+),3.53
+L073,3.90,SI after Proposition S4.1,SI:prop:S-quadratic,code/powers7_lattice_q6.py,ceil:2,yes,match,3.89857,"upper bound, rounded up",code/powers7_lattice_q6_output.txt,M=2: ([\d.]+),3.90
+L074,13.25,SI Example S7.3,SI:ex:two-vs-seven,code/powers7_lattice_q6.py,ceil:2,yes,match,13.244736,"upper bound, rounded up",code/powers7_lattice_q6_output.txt,M=42: ([\d.]+),13.25
+L075,1.9e-4,SI Example S7.3,SI:ex:two-vs-seven,code/powers7_lattice_q6.py,round:2,yes,match,0.00018598,,code/powers7_lattice_q6_output.txt,"N=1e6, M=42: ([\d.]+)",0.00019
+L076,4.1e-7,SI Example S7.3,SI:ex:two-vs-seven,code/powers7_lattice_q6.py,ceil:8,yes,match,4.0727098e-7,"upper bound, rounded up",code/powers7_lattice_q6_output.txt,delta_6 = ([\d.e-]+),4.1E-7
+L077,8.0e-10,SI Example S7.3,SI:ex:two-vs-seven,code/powers7_lattice_q6.py,derived,yes,match,7.9857e-10,delta_6/510,,,
+L078,9.8e-4,SI Proposition S7.6,SI:thm:powers7,code/powers7_lattice_q6.py,floor:2,yes,match,0.000980393,"lower bound, rounded down",code/powers7_lattice_q6_output.txt,q7/2: ([\d.]+),0.00098
+L079,2.1e-4,SI proof of Proposition S7.6,SI:thm:powers7,code/powers7_lattice_q6.py,round:2,yes,match,0.000207733,,code/powers7_lattice_q6_output.txt,q6/q7 = ([\d.]+),0.00021
+L080,5.985e-4,SI Proposition S7.6,SI:thm:powers7,code/powers7_lattice_q6.py,round:4,yes,match,0.0005984799408,also compared by code/s10_second_programs.py,code/powers7_lattice_q6_output.txt,from lemma : ([\d.]+),0.0005985
+L081,0.3007,SI Proposition S7.5,SI:thm:powers2,code/powers2_certified_mad.py,dp:4,yes,match,0.300706,also compared by code/s10_second_programs.py,code/powers2_certified_mad_output.txt,\^2 = ([\d.]+) at,0.3007
+L082,N = 146,SI Proposition S7.5,SI:thm:powers2,code/powers2_certified_mad.py,exact,yes,match,146,,code/powers2_certified_mad_output.txt,at N = (\d+),146
+L083,0.31,SI Proposition S7.5,SI:thm:powers2,code/powers2_certified_mad.py,ceil:2,yes,match,0.300706,also compared by code/s10_second_programs.py,code/powers2_certified_mad_output.txt,\^2 = ([\d.]+) at,0.31
+L084,5.2e-8,SI proof of Proposition S7.5,SI:thm:powers2,code/powers2_certified_mad.py,round:2,yes,match,5.202e-08,,code/powers2_certified_mad_output.txt,boundary: ([\d.e-]+),5.2E-8
+L085,2.9e-4,SI Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,floor:2,yes,match,2.918e-04,also compared by code/s10_second_programs.py,code/powers7_mad_profile_output.txt,0\.5 q7\]: ([\d.e-]+),0.00029
+L086,2.918e-4,SI Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,round:4,yes,match,2.918e-04,also compared by code/s10_second_programs.py,code/powers7_mad_profile_output.txt,0\.5 q7\]: ([\d.e-]+),0.0002918
+L087,N = 1487,SI Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,exact,yes,match,1487,also compared by code/s10_second_programs.py,code/powers7_mad_profile_output.txt,0\.5 q7\]: [\d.e-]+ at N = (\d+),1487
+L088,"1,227,534",SI Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,exact,yes,match,1227534,floor(q_7/2),code/powers7_mad_profile_output.txt,MAD\((1227534)\),1227534
+L089,1.6e-7,SI Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,round:2,yes,match,1.637e-07,also compared by code/s10_second_programs.py,code/powers7_mad_profile_output.txt,MAD\(2455069\) = ([\d.e-]+),1.6E-7
+L090,MAD(0.9 q_7) < 1e-4,SI after Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,derived,yes,match,9.680e-05,,,,
+L091,5.4e-8,SI proof of Proposition S7.6,SI:thm:powers7,code/powers7_mad_profile.py,round:2,yes,match,5.394e-08,,code/powers7_mad_profile_output.txt,gap ([\d.e-]+),5.4E-8
+L092,base 2: 42 at k = 22,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,42 at k = 22,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 2: .*?max (\d+ at k = \d+),42 at k = 22
+L093,base 3: 89 at k = 50,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,89 at k = 50,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 3: .*?max (\d+ at k = \d+),89 at k = 50
+L094,base 5: 42 at k = 23,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,42 at k = 23,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 5: .*?max (\d+ at k = \d+),42 at k = 23
+L095,base pi: 141 at k = 66,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,141 at k = 66,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 pi: .*?max (\d+ at k = \d+),141 at k = 66
+L096,base e: 716 at k = 31,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,716 at k = 31,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 e: .*?max (\d+ at k = \d+),716 at k = 31
+L097,base 7: 4813 at k = 7,SI Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,exact,yes,match,4813 at k = 7,also compared by code/s10_second_programs.py,code/s4_e4_certified_cf_output.txt,log10 7: .*?max (\d+ at k = \d+),4813 at k = 7
+L098,base 6: 278 at k = 8,SI Table S2,SI:tab:exceptional,code/s6_survey_certified_cf.py,exact,yes,match,278 at k = 8,also compared by code/s10_second_programs.py,code/s6_survey_certified_cf_output.txt,n = 6: max (\d+ at k = \d+),278 at k = 8
+L099,base 49: 9628 at k = 9,SI Table S2,SI:tab:exceptional,code/s6_survey_certified_cf.py,exact,yes,match,9628 at k = 9,also compared by code/s10_second_programs.py,code/s6_survey_certified_cf_output.txt,n = 49: max (\d+ at k = \d+),9628 at k = 9
+L100,base 89: 81 at k = 40,SI Table S2,SI:tab:exceptional,code/s6_survey_certified_cf.py,exact,yes,match,81 at k = 40,also compared by code/s10_second_programs.py,code/s6_survey_certified_cf_output.txt,n = 89: max (\d+ at k = \d+),81 at k = 40
+L101,"pi windows: N <= 87; 1.1e4 to 3.0e5; q_7 = 11,403",SI note to Table S2,SI:tab:exceptional,code/s4_e4_certified_cf.py,derived,yes,match,"q_2/2 = 87.5, q_7 = 11403, q_8/2 = 297706",,,,
+L102,only 7 and 49 (and 70),SI text after Table S2,SI:tab:exceptional,code/s6_survey_windows.py,derived,yes,match,"7, 49, 70",,,,
+L103,"37, 47, 48, 91, 97 at q_k > 1e11","SI S9, on Table S2",SI:tab:exceptional,code/s6_survey_windows.py,derived,yes,match,min log10 q_k = 11.6,also compared by code/s10_second_programs.py,,,
+L104,3.9x; 43x,SI text after Table S2,SI:tab:exceptional,code/powers7_lattice_q6.py,derived,yes,match,3.884; 43.01,ratios of the logged coefficients 51.4458 and 569.697 to 13.2447,,,
+L105,2.8e-7,SI after Corollary S7.14,SI:cor:fibonacci,code/s6_fibonacci_mad.py,floor:2,yes,match,2.852328337329845e-07,rounded down,code/s6_fibonacci_mad_output.txt,n > 300\): ([\d.e-]+),2.8E-7
+L106,0.2301 at N = 256,SI after Corollary S7.14,SI:cor:fibonacci,code/s6_fibonacci_mad.py,exact,yes,match,0.2301 at N = 256,also compared by code/s10_second_programs.py,code/s6_fibonacci_mad_output.txt,ln N on .*?: +([\d.]+ at N = \d+),0.2301 at N = 256
+L107,0.24,SI Corollary S7.14,SI:cor:fibonacci,code/s6_fibonacci_mad.py,ceil:2,yes,match,0.2301,rounded up,code/s6_fibonacci_mad_output.txt,ln N on .*?: +([\d.]+),0.24
+L108,377; 114; factor 3.3,SI Example S8.3,SI:ex:dioph-golden,code/verify_lemma_3_1.py,derived,yes,match,377.02; 113.57; 3.32,,,,
+L109,9.53,SI after Lemma S8.4,SI:lem:dioph,code/s18/check_cg.py,dp:2,yes,match,9.529339742636076,,code/s18/check_cg_output.txt,\(ln 2\)\^2 = ([\d.]+),9.53
+L110,5122,SI after Lemma S8.4,SI:lem:dioph,code/s18/check_cg.py,exact,yes,match,5122,float64 running sum,code/s18/check_cg_output.txt,ratio > 1\.5: (\d+),5122
+L111,0.164,SI Figure S2,SI:fig:spectral-convergence,code/fig4_spectral_sum.py,dp:3,yes,match,0.1638,,code/fig4_spectral_sum_output.txt,phi: .*?10\^6\) = ([\d.]+),0.164
+L112,0.194,SI Figure S2,SI:fig:spectral-convergence,code/fig4_spectral_sum.py,dp:3,yes,match,0.1938,,code/fig4_spectral_sum_output.txt,log10_2: .*?10\^6\) = ([\d.]+),0.194
+L113,0.043,"SI S9, evidence on Problem S7.7",SI:thm:optimality,code/optimality_nstar_check.py,floor:2,yes,match,0.0433,"smallest of 0.0433, 0.0497, 0.0439, rounded down",code/optimality_nstar_check_output.txt,min ratio over N\* >= 100: ([\d.]+),0.043
+L114,"N >= 12,829","SI S9, on Theorem S7.4",SI:thm:main,code/powers7_lattice_q6.py,exact,yes,match,12829,,code/powers7_lattice_q6_output.txt,from N = (\d+),12829
+L115,MAD(N) < 0.01 for every N >= 83,"SI S9, on Theorem S7.4",SI:thm:main,code/powers2_certified_mad.py,derived,yes,match,last N <= 10^6 with MAD >= 0.01 is 82,"for N <= 10^6; beyond N = 12,829 the bound of the theorem is below 0.01",,,
+L116,"base 2: 0.159, 0.005, 0.002, 0.000",SI Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"0.159, 0.005, 0.002, 0.000",also compared by code/s10_second_programs.py,,,
+L117,"base phi: 0.018, 0.027, 0.001, 0.001",SI Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"0.018, 0.027, 0.001, 0.001",also compared by code/s10_second_programs.py,,,
+L118,"base e: 0.061, 0.010, 0.001, 0.000",SI Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"0.061, 0.010, 0.001, 0.000",also compared by code/s10_second_programs.py,,,
+L119,"base pi: 2.901, 0.005, 0.008, 0.007",SI Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"2.901, 0.005, 0.008, 0.007",also compared by code/s10_second_programs.py,,,
+L120,"base 7: 0.083, 0.438, 4.338, 46.44",SI Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"0.083, 0.438, 4.338, 46.443",also compared by code/s10_second_programs.py,,,
+L121,base 7 MAD near 5.9e-4 at N = 1e4 to 1e6,SI text after Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,derived,yes,match,"5.885e-04, 5.973e-04, 5.922e-04","true at the three table values; between them MAD dips (4.8e-4 at N = 10^5.3, Figure S4)",,,
+L122,5.4e-5,SI text after Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,round:2,yes,match,5.376e-05,,code/s5_qn_table_output.txt,2 .*?\| Q=0\.005 MAD=([\d.e-]+),0.000054
+L123,1.1e-6,SI text after Table S4,SI:tab:chi-sq-evidence,code/s5_qn_table.py,round:2,yes,match,1.149e-06,,code/s5_qn_table_output.txt,(?m)^2 .*MAD=([\d.e-]+)$,0.0000011
+L124,21 plotted points,SI Figure S1,SI:fig:S-quadratic-discrepancy,code/s18/fig_s1_discrepancy.py,derived,yes,match,all coordinates found in the source,,,,
+L125,14 points of the dashed bounds,SI Figure S1,SI:fig:S-quadratic-discrepancy,code/s18/fig_s1_discrepancy.py,derived,yes,match,all coordinates found in the source,,,,
+L126,"39 plotted points; slopes -0.90, -0.92",SI Figure S4,SI:fig:convergence,code/s18/fig_s4_mad_decay.py,derived,yes,match,all coordinates found in the source,,,,

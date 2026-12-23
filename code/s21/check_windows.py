@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """check_windows.py -- simultaneous whole windows for the nine digit intervals, checked exactly.
 
-Paper anchor (hyman2026quantitative v2_5_5)
-    Proof of Theorem 3.1, the statement with whole windows (Section 3, last part of the proof):
-    on every N in [eta X, X], X = m0 q_k, all nine deviations Delta_N(d) are large together.  The three
-    facts checked are the decomposition Delta_N = Delta_{m q_k} + R, the lower bound
-    |Delta_{m q_k}(d)| >= m ||q_k (b_d - a_d)|| (eq. (interval-count), from Lemma 2.5(c)), and the
-    block bound |R| <= k + S_k, S_k = a_1 + ... + a_k (Kuipers-Niederreiter, Ch. 2, Thm. 3.4, ineq. (3.18)).
+Author:         James M. Hyman, Department of Mathematics, Tulane University
+Version:        v2_0_0 (2026-12-22)
+Source:         J. M. Hyman, A Zero-One Law for Fixed Intervals under Irrational Rotations,
+                with Applications to Benford's Law (manuscript)
+BibTeX key:     hyman2026quantitative
+Source version: v2_5_7 (statement numbers from the .aux files of its build)
+
+Paper anchor
+    Proof of Theorem 3.1 [thm:zero-one], the statement with whole windows (Section 3 [sec:zero-one],
+    last part of the proof): on every N in [eta X, X], X = m0 q_k, all nine deviations Delta_N(d) are
+    large together.  The three facts checked are the decomposition Delta_N = Delta_{m q_k} + R, the
+    lower bound |Delta_{m q_k}(d)| >= m ||q_k (b_d - a_d)|| (eq. (interval-count), from
+    Lemma 2.5 [lem:lattice-lower](c)), and the block bound |R| <= k + S_k, S_k = a_1 + ... + a_k
+    (Kuipers-Niederreiter, Ch. 2, ineq. (3.18)).
 
 Method
     alpha has a chosen continued-fraction prefix (small S_k), one large partial quotient a_{k+1} = A
@@ -33,7 +41,7 @@ Runtime
     About 80 s (about 1.4 million values of N, nine digits each).
 
 Dependencies
-    Python 3.8+, mpmath.
+    Python 3.10+, mpmath; the package benford_rotations in code/.
 
 Reproducibility
     Deterministic: no random input.  Exact integer or interval arithmetic throughout.
@@ -41,135 +49,169 @@ Reproducibility
 References
     Kuipers and Niederreiter (1974). Uniform Distribution of Sequences. Wiley.
     Khinchin (1964). Continued Fractions. University of Chicago Press.
-
-Notes
-    Written as the control for ruling R44; the statement numbers above are those of v2_5_5.
 """
+
+from __future__ import annotations
+
+import bisect
 import math
 import sys
-from fractions import Fraction
+from pathlib import Path
+from typing import NamedTuple
 
-import mpmath
+from mpmath import floor, frac, log10, mp
 
-mpmath.mp.dps = 80
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the folder that holds benford_rotations
 
+from benford_rotations.cli import exit_status, parser
+from benford_rotations.continued import convergents
 
-def convergents(a):
-    """Return the convergents (p_k, q_k) of the continued fraction [a_0; a_1, a_2, ...].
+__all__ = ["Window", "check_window", "main", "window_parameters"]
 
-    Parameters
-    ----------
-    a : list of int
-        Partial quotients a_0, a_1, ...
-
-    Returns
-    -------
-    list of tuple(int, int)
-        (p_k, q_k) for k = 0, 1, ..., len(a) - 1.
-    """
-    p0, q0, p1, q1 = 1, 0, a[0], 1
-    out = [(p1, q1)]
-    for x in a[1:]:
-        p0, q0, p1, q1 = p1, q1, x * p1 + p0, x * q1 + q0
-        out.append((p1, q1))
-    return out
+DIGITS = 80
+ROUNDING = 1e-9  # the deviations are formed in double precision; the counts are exact
+CASES = (
+    ([1, 2, 1, 1, 3, 1, 2], 400_000, [1, 2, 1, 3, 1, 1, 2, 1, 4, 1, 2, 1, 1, 3, 2, 1, 1, 2, 1, 3], 0.5),
+    ([2, 1, 1, 4, 1, 1], 300_000, [2, 1, 3, 1, 1, 2, 1, 1, 5, 1, 2, 1, 1, 2, 3, 1, 1, 1, 2, 1], 0.25),
+)
 
 
-def dist(x):
-    """Distance ||x|| from a real number to the nearest integer.
+class Window(NamedTuple):
+    """Parameters of one window: alpha = p/q, the block length q_k, S_k, and the clearances."""
 
-    Helper kept for reference; run() computes the clearances with mpmath directly.
-
-    Parameters
-    ----------
-    x : float
-        Real number.
-
-    Returns
-    -------
-    float
-        min({x}, 1 - {x}).
-    """
-    return min(x - math.floor(x), math.ceil(x) - x)
+    p: int
+    q: int
+    qk: int
+    partial_sum: int
+    clearance: float
+    steps: list[float]
+    m0: int
 
 
-def run(prefix, A, tail, eta):
-    """Check (1)-(3) on the window [eta X, X] for one continued-fraction pattern.
+def _norm(x) -> float:
+    return float(min(frac(x), 1 - frac(x)))
+
+
+def window_parameters(prefix: list[int], big: int, tail: list[int]) -> Window:
+    """Window for the nine digit intervals after the large quotient a_{k+1} = big.
 
     Parameters
     ----------
     prefix : list of int
-        Partial quotients a_1, ..., a_k (small, so S_k is small).
-    A : int
-        The large partial quotient a_{k+1}.
+        a_1, ..., a_k.
+    big : int
+        a_{k+1}.
     tail : list of int
-        Partial quotients after a_{k+1}; they only fix the rational alpha.
-    eta : float
-        Left end of the window as a fraction of X, 0 < eta <= 1/2.
+        Further quotients; alpha is the rational with all of them.
 
     Returns
     -------
-    int
-        Number of failures of (2) or (3) over all N in the window and all digits.
+    Window
+        ``clearance`` is the least ||q_k log10 d||, d = 2..9; ``steps`` holds
+        ||q_k (b_d - a_d)|| for the nine intervals; m0 = floor(clearance q_{k+1}/q_k).
+
+    Raises
+    ------
+    ValueError
+        If the prefix is empty.
+
+    Examples
+    --------
+    >>> w = window_parameters([2, 1, 1, 4, 1, 1], 300_000, [2, 1, 3])
+    >>> w.qk, w.partial_sum, len(w.steps)
+    (51, 10, 9)
+    >>> window_parameters([], 10, [1])
+    Traceback (most recent call last):
+        ...
+    ValueError: the prefix must not be empty
     """
-    cf = [0] + prefix + [A] + tail
-    conv = convergents(cf)
-    P, Q = conv[-1]
-    k = len(prefix)
-    pk, qk = conv[k]
-    pk1, qk1 = conv[k + 1]
-    Sk = sum(prefix)
-    logs = [mpmath.log10(d) for d in range(1, 11)]
-    # boundaries floor(Q log10 d) of the nine digit intervals, in units of 1/Q
-    ends = [int(mpmath.floor(logs[d - 1] * Q)) for d in range(1, 11)]  # boundary in units of 1/Q
-    ends[0], ends[9] = 0, Q
-    # mu = min over d = 2..9 of ||q_k log10 d||: the family clearance of the internal endpoints
-    mu = min(float(mpmath.frac(qk * logs[d - 1]) if mpmath.frac(qk * logs[d - 1]) < 0.5 else 1 - mpmath.frac(qk * logs[d - 1])) for d in range(2, 10))
-    # clearance of each interval length, ||q_k (b_d - a_d)||: the step in (2) (eq. (interval-count))
-    clr = [float(min(mpmath.frac(qk * (logs[d] - logs[d - 1])), 1 - mpmath.frac(qk * (logs[d] - logs[d - 1])))) for d in range(1, 10)]
-    # m0 = floor(mu q_{k+1}/q_k): no point crosses an endpoint for n <= m0 q_k (Lemma 2.5(c))
-    m0 = math.floor(mu * qk1 / qk)
-    X = m0 * qk
-    lo = math.ceil(eta * X)
-    pd = [logs[d] - logs[d - 1] for d in range(1, 10)]
-    count = [0] * 9
-    cnt_at = {}
-    worst = float("inf")
-    fail = 0
-    x = 0
-    for n in range(1, X + 1):
-        x = (x + P) % Q
-        # digit of x/Q
-        dgt = 0
-        # leading digit of x/Q: the interval [ends[d], ends[d+1]) that contains x
-        while not (ends[dgt] <= x < ends[dgt + 1]):
-            dgt += 1
-        count[dgt] += 1
-        if n % qk == 0:
-            # store the counts at N = m q_k, for Delta_{m q_k} below
-            cnt_at[n // qk] = count[:]
-        if n >= lo:
-            m, r = divmod(n, qk)
-            base = cnt_at[m] if m > 0 else [0] * 9
-            for d in range(9):
-                D = float(count[d] - n * pd[d])
-                Dm = float(base[d] - m * qk * pd[d])
-                # R = Delta_N - Delta_{m q_k}: a block of r < q_k consecutive points
-                R = D - Dm
-                # (2) lower bound at N = m q_k; (3) block bound |R| <= k + S_k (KN Ch. 2, ineq. (3.18))
-                if abs(Dm) + 1e-9 < m * clr[d] or abs(R) > k + Sk + 1e-9:
-                    fail += 1
-                worst = min(worst, abs(D))
-    cmin = min(clr + [mu])
-    print(f"k={k} q_k={qk} a_k+1={A} S_k={Sk} mu={mu:.4f} min clearance={cmin:.4f} m0={m0} X={X} eta={eta}")
-    print(f"  N checked: {X - lo + 1} x 9 digits; failures of (2) or (3): {fail}")
-    print(f"  min_N min_d |Delta_N(d)| = {worst:.2f}; predicted floor eta*m0*cmin - (k+S_k) = {(eta * m0 - 1) * cmin - (k + Sk):.2f}")
-    return fail
+    if not prefix:
+        raise ValueError("the prefix must not be empty")
+    chain = convergents([*prefix, big, *tail])
+    (p, q), (_, qk), (_, qk1) = chain[-1], chain[len(prefix)], chain[len(prefix) + 1]
+    logs = [log10(d) for d in range(1, 11)]
+    clearance = min(_norm(qk * logs[d - 1]) for d in range(2, 10))
+    steps = [_norm(qk * (logs[d] - logs[d - 1])) for d in range(1, 10)]
+    return Window(p, q, qk, sum(prefix), clearance, steps, math.floor(clearance * qk1 / qk))
 
 
-tot = 0
-tot += run([1, 2, 1, 1, 3, 1, 2], 400000, [1, 2, 1, 3, 1, 1, 2, 1, 4, 1, 2, 1, 1, 3, 2, 1, 1, 2, 1, 3], 0.5)
-tot += run([2, 1, 1, 4, 1, 1], 300000, [2, 1, 3, 1, 1, 2, 1, 1, 5, 1, 2, 1, 1, 2, 3, 1, 1, 1, 2, 1], 0.25)
-print("TOTAL failures:", tot)
-assert tot == 0, "a check (2) or (3) failed on the window"
-sys.exit(1 if tot else 0)
+def check_window(w: Window, k: int, eta: float) -> tuple[int, float]:
+    """Check facts (2) and (3) of the header for every N in [eta X, X], X = m0 q_k.
+
+    Parameters
+    ----------
+    w : Window
+        The window.
+    k : int
+        Its index.
+    eta : float
+        Fraction of the window, in (0, 1).
+
+    Returns
+    -------
+    (int, float)
+        Number of failures over all N and digits, and the least |Delta_N(d)|.
+
+    Raises
+    ------
+    ValueError
+        If ``eta`` is outside (0, 1).
+
+    Examples
+    --------
+    >>> w = window_parameters([2, 1, 1, 4, 1, 1], 2000, [2, 1, 3, 1, 1, 2])
+    >>> check_window(w, 6, 0.5)[0]
+    0
+    >>> check_window(w, 6, 1.5)
+    Traceback (most recent call last):
+        ...
+    ValueError: eta must lie in (0, 1), got 1.5
+    """
+    if not 0 < eta < 1:
+        raise ValueError(f"eta must lie in (0, 1), got {eta}")
+    width = [log10(d + 1) - log10(d) for d in range(1, 10)]
+    ends = [int(floor(log10(d) * w.q)) for d in range(2, 10)]  # interior boundaries in units of 1/q
+    top = w.m0 * w.qk
+    first = math.ceil(eta * top)
+    counts, block_counts = [0] * 9, {0: [0] * 9}
+    failures, least, x = 0, math.inf, 0
+    for n in range(1, top + 1):
+        x = (x + w.p) % w.q
+        counts[bisect.bisect_right(ends, x)] += 1
+        if n % w.qk == 0:
+            block_counts[n // w.qk] = counts[:]
+        if n < first:
+            continue
+        m = n // w.qk
+        base = block_counts[m]
+        for i in range(9):
+            delta = float(counts[i] - n * width[i])
+            at_block = float(base[i] - m * w.qk * width[i])
+            # (2) |Delta_{m q_k}| >= m ||q_k (b_d - a_d)||; (3) a block of r < q_k points: |R| <= k + S_k
+            if abs(at_block) + ROUNDING < m * w.steps[i] or abs(delta - at_block) > k + w.partial_sum + ROUNDING:
+                failures += 1
+            least = min(least, abs(delta))
+    return failures, least
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Check both windows; exit 1 if any N fails."""
+    parser(__doc__).parse_args(argv)
+    mp.dps = DIGITS
+    total = 0
+    for prefix, big, tail, eta in CASES:
+        k, w = len(prefix), window_parameters(prefix, big, tail)
+        failures, least = check_window(w, k, eta)
+        total += failures
+        top, smallest, slack = w.m0 * w.qk, min([*w.steps, w.clearance]), k + w.partial_sum
+        print(f"k={k} q_k={w.qk} a_k+1={big} S_k={w.partial_sum} mu={w.clearance:.4f} "
+              f"min clearance={smallest:.4f} m0={w.m0} X={top} eta={eta}")
+        print(f"  N checked: {top - math.ceil(eta * top) + 1} x 9 digits; failures of (2) or (3): {failures}")
+        print(f"  min_N min_d |Delta_N(d)| = {least:.2f}; predicted floor eta*m0*cmin - (k+S_k) = "
+              f"{(eta * w.m0 - 1) * smallest - slack:.2f}")
+    print("TOTAL failures:", total)
+    return exit_status(total == 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

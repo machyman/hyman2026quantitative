@@ -1,8 +1,5 @@
-Reproducing Example 3.1 (golden-ratio worked example)
-============================================================
-N =    100: S_N(φ) =      36.81, Lemma 3.1 bound =   130.88, ratio = 3.56
-N =   1000: S_N(φ) =      70.91, Lemma 3.1 bound =   238.04, ratio = 3.36
-N =  10000: S_N(φ) =     113.57, Lemma 3.1 bound =   377.02, ratio = 3.32
-
-Example 3.1 claim: at N = 10^4, bound ≈ 270, direct ≈ 64,
-loose by factor ~4. Output above should match.
+the Diophantine sum for the golden ratio (all partial quotients equal 1)
+N =    100: S_N =   36.81, bound 3 (log N + 2)^2 =  130.88, ratio = 3.56
+N =   1000: S_N =   70.91, bound 3 (log N + 2)^2 =  238.04, ratio = 3.36
+N =  10000: S_N =  113.57, bound 3 (log N + 2)^2 =  377.02, ratio = 3.32
+stated at N = 10^4: bound 377, sum 114, ratio 3.3: agree

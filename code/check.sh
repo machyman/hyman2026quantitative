@@ -2,14 +2,15 @@
 # check.sh -- rerun the scripts and compare their output with the saved logs.
 #
 # Usage (from the repository root or from code/):
-#   bash code/check.sh          quick set: about 30 scripts, about one minute in total
+#   bash code/check.sh          quick set: 30 runs, about one minute in total
 #   bash code/check.sh --all    every script with a saved log, including the slow ones
-#                               (s11_window_control.py alone takes several minutes)
+#                               (about 15 minutes; s11_window_control.py alone takes six)
 #
 # Each script runs in a temporary copy of code/, so figures and other files it writes never
 # touch the repository.  Its standard output is compared byte for byte with the saved log, or
-# with the first lines of the log when the log holds several runs.  A line per run reports
-# MATCH or DIFF; the last line is 'check.sh: PASS' or 'check.sh: FAIL (n of m differ)'.
+# with the first lines of the log when the log holds several runs, and its exit status must be 0:
+# a program exits with 1 when one of its checks fails, or when a planted fault is not caught.
+# A line per run reports MATCH or DIFF; the last line is 'check.sh: PASS' or 'check.sh: FAIL'.
 #
 # The logs were made with Python 3.13, NumPy 2.5 and mpmath 1.3 on Linux x86-64.  The exact and
 # certified computations print the same digits on any platform.  A Monte Carlo script whose
@@ -31,14 +32,16 @@ n=0; bad=0
 run() {
   local dir="$1" script="$2" log="$3" lines="$4"; shift 4
   n=$((n + 1))
-  local out="$WORK/.out_$n" want="$WORK/.want_$n"
-  ( cd "$WORK/$dir" && "$PY" "$script" "$@" > "$out" 2> "$out.err" )
+  local out="$WORK/.out_$n" want="$WORK/.want_$n" status
+  ( cd "$WORK/$dir" && "$PY" -I "$script" "$@" > "$out" 2> "$out.err" )
+  status=$?
   if [ "$lines" = 0 ]; then cp "$HERE/$dir/$log" "$want"; else head -n "$lines" "$HERE/$dir/$log" > "$want"; fi
-  if cmp -s "$out" "$want"; then
+  if [ "$status" = 0 ] && cmp -s "$out" "$want"; then
     echo "MATCH  $dir/$script $*"
   else
     bad=$((bad + 1))
-    echo "DIFF   $dir/$script $*   (log: $dir/$log)"
+    echo "DIFF   $dir/$script $*   (log: $dir/$log; exit status $status)"
+    tail -n 3 "$out.err"
     diff "$want" "$out" | head -n 10
   fi
 }
@@ -81,6 +84,7 @@ if [ "$ALL" = 1 ]; then
   run . s11_window_control.py s11_window_control_output.txt 0
   run . s11_window_control.py s11_window_control_planted_output.txt 0 --plant
   run . s3_temporal_laws.py s3_temporal_laws_output.txt 0
+  run . table1_m100.py table1_m100_output.txt 0
   run . s3_quenched_logsampling.py s3_quenched_logsampling_output.txt 0
   run . s3_cauchy_scale_prediction.py s3_cauchy_scale_prediction_output.txt 0
   run . s4_e1_benford_stable_law.py s4_e1_benford_stable_law_output.txt 0
